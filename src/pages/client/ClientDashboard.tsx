@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { MetricCard } from "@/components/MetricCard";
-import { PageHeader } from "@/components/PageHeader";
 import { Calendar, CalendarClock, Dumbbell, Flame, Scale, TrendingUp, ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format, parseISO, startOfMonth } from "date-fns";
 import { cs } from "date-fns/locale";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { EnablePushBanner } from "@/components/EnablePushBanner";
+import { NextLessonCard } from "@/components/NextLessonCard";
+import { Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { from, type ProgressEntryRow, type WorkoutPlanRow } from "@/lib/db";
+
+const slotTypeName = (t: string) => (t === "group" ? "Skupinová lekce" : t === "online" ? "Online lekce" : "Osobní trénink");
 
 interface UpcomingSession {
   id: string;
@@ -101,10 +104,42 @@ export default function ClientDashboard() {
   const latestWeight = data?.latestEntries.find(e => e.weight != null)?.weight;
 
   return (
-    <div className="p-6 max-w-5xl mx-auto animate-fade-in">
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto animate-fade-in">
       <InstallAppBanner />
       <EnablePushBanner />
-      <PageHeader title={data?.firstName ? `Ahoj, ${data.firstName}!` : "Ahoj!"} description="Tady je tvůj přehled." />
+      <div className="pb-4 sm:pb-6">
+        <p className="label-caps text-xs text-muted-foreground dark:text-primary first-letter:uppercase">
+          {format(new Date(), "EEEE d. MMMM", { locale: cs })}
+        </p>
+        <h1 className="mt-0.5 text-[1.75rem] sm:text-4xl leading-tight text-foreground">
+          Ahoj{data?.firstName ? <>, <span className="text-primary dark:text-foreground">{data.firstName}</span></> : ""}!
+        </h1>
+      </div>
+
+      {next && (
+        <NextLessonCard
+          title={slotTypeName(next.slot_type)}
+          details="s trenérem"
+          start={parseISO(next.start_time)}
+          end={parseISO(next.end_time)}
+          to="/klient/kalendar"
+          actionLabel="Kalendář"
+        />
+      )}
+
+      {currentPlan && (
+        <Link to={`/klient/treninky/${currentPlan.id}/start`}
+          className="mb-4 flex items-center gap-3 rounded-[1.4rem] bg-card p-4 shadow-card transition-colors hover:bg-accent/50 dark:rounded-md dark:border dark:border-border">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-highlight text-highlight-foreground dark:rounded-sm dark:bg-primary dark:text-primary-foreground">
+            <Play className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="label-caps block text-xs text-muted-foreground">Tvůj trénink</span>
+            <span className="block truncate font-bold text-foreground dark:font-display dark:text-lg dark:uppercase">{currentPlan.title}</span>
+          </span>
+          <span className="text-sm font-bold text-primary">Začít →</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <MetricCard
@@ -126,7 +161,7 @@ export default function ClientDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Nadcházející lekce */}
-        <div className="rounded-xl bg-card shadow-card">
+        <div className="rounded-lg bg-card shadow-card dark:border dark:border-border">
           <div className="flex items-center justify-between p-4 border-b border-border">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" /> Nadcházející lekce
@@ -159,7 +194,7 @@ export default function ClientDashboard() {
         </div>
 
         {/* Aktuální tréninkový plán */}
-        <div className="rounded-xl bg-card shadow-card">
+        <div className="rounded-lg bg-card shadow-card dark:border dark:border-border">
           <div className="flex items-center justify-between p-4 border-b border-border">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <Dumbbell className="h-4 w-4 text-muted-foreground" /> Aktuální plán
@@ -185,7 +220,7 @@ export default function ClientDashboard() {
         </div>
 
         {/* Poslední pokrok */}
-        <div className="rounded-xl bg-card shadow-card">
+        <div className="rounded-lg bg-card shadow-card dark:border dark:border-border">
           <div className="flex items-center justify-between p-4 border-b border-border">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-muted-foreground" /> Poslední záznamy
