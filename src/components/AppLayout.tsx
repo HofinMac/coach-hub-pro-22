@@ -17,11 +17,11 @@ import { MobileNav, useMobileNavPadding } from "@/components/MobileNav";
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Přehled" },
   { to: "/clients", icon: Users, label: "Klienti" },
-  { to: "/training", icon: Dumbbell, label: "Trénink" },
-  { to: "/gyms", icon: MapPin, label: "Posilovny" },
   { to: "/calendar", icon: Calendar, label: "Kalendář" },
-  { to: "/timer", icon: Timer, label: "Časovač" },
+  { to: "/training", icon: Dumbbell, label: "Trénink" },
   { to: "/messages", icon: MessageSquare, label: "Zprávy" },
+  { to: "/gyms", icon: MapPin, label: "Posilovny" },
+  { to: "/timer", icon: Timer, label: "Časovač" },
   { to: "/payments", icon: CreditCard, label: "Platby" },
   { to: "/benefits", icon: Gift, label: "Benefity" },
 ];
