@@ -4,7 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, Gift, Copy, CheckCircle2, Target } from "lucide-react";
+import { Trophy, Gift, Copy, Target } from "lucide-react";
+import { MedalBadge } from "@/components/avatar/Badges";
+import type { AvatarSymbol } from "@/components/avatar/symbols";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -32,6 +34,15 @@ interface AvailableCampaign {
   goal_type: string; goal_value: number | null;
   valid_from: string | null; valid_to: string | null;
   partners?: { name: string; logo_url: string | null } | null;
+}
+
+const MEDAL_SYMBOLS: AvatarSymbol[] = ["trophy", "flame", "bolt", "mountain", "heart", "run", "kettlebell", "dumbbell"];
+
+/** Each challenge keeps the same medal symbol and colour. */
+function medalFor(seed: string | undefined) {
+  let h = 0;
+  for (const ch of seed ?? "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return { symbol: MEDAL_SYMBOLS[h % MEDAL_SYMBOLS.length], tone: h % 4 };
 }
 
 const STATUS_LABELS: Record<string, string> = { active: "Probíhá", completed: "Splněno", expired: "Expirováno", claimed: "Uplatněno" };
@@ -89,6 +100,30 @@ export default function ClientChallengesPage() {
     <div className="p-6 max-w-6xl mx-auto animate-fade-in">
       <PageHeader title="Výzvy a odměny" description="Plňte výzvy a získávejte slevy od partnerů" />
 
+      {/* Medal collection */}
+      {challenges.length > 0 && (
+        <Card className="mb-8">
+          <CardContent className="pt-5">
+            <div className="flex items-baseline justify-between mb-3">
+              <h2 className="text-base text-foreground">Moje medaile</h2>
+              <span className="text-xs text-muted-foreground">{completedChallenges.length} z {challenges.length}</span>
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {[...completedChallenges, ...activeChallenges].map(ch => {
+                const medal = medalFor(ch.promo_campaigns?.title);
+                const earned = ch.status === "completed" || ch.status === "claimed";
+                return (
+                  <div key={ch.id} className="flex w-20 shrink-0 flex-col items-center gap-1 text-center">
+                    <MedalBadge symbol={medal.symbol} tone={medal.tone} locked={!earned} size={64} />
+                    <span className="line-clamp-2 text-[11px] leading-tight text-muted-foreground">{ch.promo_campaigns?.title}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Active challenges */}
       {activeChallenges.length > 0 && (
         <div className="mb-8">
@@ -102,8 +137,9 @@ export default function ClientChallengesPage() {
                 <Card key={ch.id} className="overflow-hidden">
                   <div className="h-1 bg-primary" style={{ width: `${pct}%`, transition: "width 0.5s ease" }} />
                   <CardContent className="pt-5">
-                    <div className="flex items-start justify-between mb-1">
-                      <div>
+                    <div className="flex items-start gap-3 mb-1">
+                      <MedalBadge {...medalFor(ch.promo_campaigns?.title)} locked size={48} />
+                      <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground">{ch.promo_campaigns?.title}</p>
                         <p className="text-xs text-muted-foreground">{ch.promo_campaigns?.partners?.name}</p>
                       </div>
@@ -139,18 +175,18 @@ export default function ClientChallengesPage() {
       {completedChallenges.length > 0 && (
         <div className="mb-8">
           <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <Trophy className="h-4 w-4 text-yellow-500" /> Splněné výzvy
+            <Trophy className="h-4 w-4 text-primary" /> Splněné výzvy
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {completedChallenges.map(ch => (
-              <Card key={ch.id} className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+              <Card key={ch.id} className="border-success/40 bg-success/5">
                 <CardContent className="pt-5">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
+                  <div className="flex items-start gap-3 mb-2">
+                    <MedalBadge {...medalFor(ch.promo_campaigns?.title)} size={56} />
+                    <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-foreground">{ch.promo_campaigns?.title}</p>
                       <p className="text-xs text-muted-foreground">{ch.promo_campaigns?.partners?.name}</p>
                     </div>
-                    <CheckCircle2 className="h-5 w-5 text-green-500" />
                   </div>
                   <p className="text-sm font-bold text-primary mb-1">{ch.promo_campaigns?.reward_value}</p>
                   {ch.promo_code && (
@@ -233,7 +269,7 @@ export default function ClientChallengesPage() {
 
       {challenges.length === 0 && availableCampaigns.length === 0 && (
         <div className="text-center py-12">
-          <Trophy className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+          <MedalBadge symbol="trophy" locked size={72} className="mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">Momentálně nejsou žádné aktivní výzvy.</p>
         </div>
       )}

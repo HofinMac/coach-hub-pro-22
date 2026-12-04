@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { format, isToday, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
 import { toast } from "sonner";
 import { Loader2, MessageCircle, Send } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { from, rpc, requireUserId, initialsOf, type MessageRow } from "@/lib/db";
+import { from, rpc, requireUserId, type MessageRow } from "@/lib/db";
 
 interface CoachInfo {
   id: string;
   full_name: string;
   profile_photo_url: string | null;
+  avatar_style?: string | null;
+  avatar_symbol?: string | null;
 }
 
 const bubbleTime = (iso: string) => {
@@ -47,7 +49,7 @@ export default function ClientMessagesPage() {
         if (!coachId) return;
 
         const [{ data: coachRow, error: coachErr }, { data: msgs, error: msgErr }] = await Promise.all([
-          supabase.from("profiles").select("id, full_name, profile_photo_url").eq("id", coachId).maybeSingle(),
+          supabase.from("profiles").select("id, full_name, profile_photo_url, avatar_style, avatar_symbol").eq("id", coachId).maybeSingle(),
           from("messages").select("*").eq("coach_id", coachId).eq("client_id", uid)
             .order("created_at", { ascending: false }).limit(1000),
         ]);
@@ -136,11 +138,7 @@ export default function ClientMessagesPage() {
     );
   }
 
-  const coachAvatar = coach.profile_photo_url ? (
-    <img src={coach.profile_photo_url} alt={coach.full_name} className="h-7 w-7 rounded-full object-cover shrink-0" />
-  ) : (
-    <AvatarCircle initials={initialsOf(coach.full_name)} size="sm" />
-  );
+  const coachAvatar = <UserAvatar profile={coach} size={32} />;
 
   return (
     <div className="flex flex-col h-screen">

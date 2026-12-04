@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { groupExercises } from "@/lib/supersets";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
-import { CheckCircle2, History, Plus } from "lucide-react";
+import { CheckCircle2, History, Play, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export default function ClientTrainingPage() {
   const logsCountFor = (planId: string) => logs.filter(l => l.plan_id === planId).length;
 
   return (
-    <div className="p-6 max-w-5xl mx-auto animate-fade-in">
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto animate-fade-in">
       <PageHeader title="Tréninkové plány" description="Plány přiřazené od tvého trenéra.">
         <Button size="sm" variant="outline" className="gap-1.5" onClick={() => openLog(null)} disabled={loading}>
           <Plus className="h-3.5 w-3.5" /> Zapsat trénink
@@ -69,12 +70,12 @@ export default function ClientTrainingPage() {
         <div className="space-y-6">
           <div className="space-y-4">
             {plans.length === 0 ? (
-              <div className="rounded-xl bg-card shadow-card p-8 text-center">
+              <div className="rounded-lg bg-card shadow-card dark:border dark:border-border p-8 text-center">
                 <p className="text-sm text-muted-foreground">Zatím nemáš žádný tréninkový plán. Jakmile ti ho trenér přiřadí, objeví se tady.</p>
               </div>
             ) : (
               plans.map((plan) => (
-                <div key={plan.id} className="rounded-xl bg-card shadow-card">
+                <div key={plan.id} className="rounded-lg bg-card shadow-card dark:border dark:border-border">
                   <div className="flex items-start justify-between gap-3 p-4 border-b border-border">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -88,9 +89,14 @@ export default function ClientTrainingPage() {
                       {plan.description && <p className="text-xs text-muted-foreground mt-1">{plan.description}</p>}
                     </div>
                     {plan.status === "active" && (
-                      <Button size="sm" className="gap-1.5 shrink-0" onClick={() => openLog(plan.id)}>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Dokončit trénink
-                      </Button>
+                      <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+                        <Button size="sm" className="gap-1.5" asChild>
+                          <Link to={`/klient/treninky/${plan.id}/start`}><Play className="h-3.5 w-3.5" /> Začít trénink</Link>
+                        </Button>
+                        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => openLog(plan.id)}>
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Jen zapsat
+                        </Button>
+                      </div>
                     )}
                   </div>
                   <div className="divide-y divide-border">
@@ -130,7 +136,7 @@ export default function ClientTrainingPage() {
             )}
           </div>
 
-          <div className="rounded-xl bg-card shadow-card">
+          <div className="rounded-lg bg-card shadow-card dark:border dark:border-border">
             <div className="p-4 border-b border-border">
               <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <History className="h-4 w-4 text-muted-foreground" /> Poslední tréninky

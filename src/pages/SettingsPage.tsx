@@ -9,32 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Bell, Mail, Phone, Smartphone, Calendar, MessageSquare, CreditCard, Dumbbell, Star, Sun, Moon, Monitor, Upload, X, Image, Palette, Loader2, CalendarClock, Camera, ImageIcon, Sparkles, Download, Check, Share, PlusSquare } from "lucide-react";
+import { Bell, Mail, Phone, Smartphone, Calendar, MessageSquare, CreditCard, Dumbbell, Star, Sun, Moon, Monitor, Upload, X, Image, Palette, Loader2, CalendarClock, Camera, ImageIcon, Download, Check, Share, PlusSquare } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { AvatarPicker } from "@/components/AvatarPicker";
+import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEditor";
+import { isAvatarSymbol } from "@/components/avatar/symbols";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 
-import avatarMale1 from "@/assets/avatars/avatar-male-1.png";
-import avatarFemale1 from "@/assets/avatars/avatar-female-1.png";
-import avatarMale2 from "@/assets/avatars/avatar-male-2.png";
-import avatarFemale2 from "@/assets/avatars/avatar-female-2.png";
-import avatarMale3 from "@/assets/avatars/avatar-male-3.png";
-import avatarFemale3 from "@/assets/avatars/avatar-female-3.png";
 import cover1 from "@/assets/covers/vault-1.jpg";
 import cover2 from "@/assets/covers/vault-2.jpg";
 import cover3 from "@/assets/covers/vault-3.jpg";
 import cover4 from "@/assets/covers/vault-4.jpg";
-
-const defaultAvatars = [
-  { src: avatarMale1, label: "Trenér 1" },
-  { src: avatarFemale1, label: "Trenérka 1" },
-  { src: avatarMale2, label: "Trenér 2" },
-  { src: avatarFemale2, label: "Trenérka 2" },
-  { src: avatarMale3, label: "Trenér 3" },
-  { src: avatarFemale3, label: "Trenérka 3" },
-];
+import { useAppTheme, type AppTheme } from "@/lib/theme";
 
 const defaultCovers = [
   { src: cover1, label: "Vault Gym 1" },
@@ -79,7 +66,6 @@ const notificationLabels: Record<keyof NotificationSettings, { label: string; de
   planChange: { label: "Změna plánu", desc: "Úpravy tréninkového plánu", icon: Dumbbell },
 };
 
-type ThemeMode = "light" | "dark" | "system";
 
 const backgroundPresets = [
   { name: "Žádné", value: "none", color: "" },
@@ -88,6 +74,34 @@ const backgroundPresets = [
   { name: "Zelený", value: "green", color: "from-emerald-50/40 to-teal-50/20 dark:from-emerald-950/15 dark:to-teal-950/10" },
   { name: "Fialový", value: "purple", color: "from-violet-50/40 to-purple-50/20 dark:from-violet-950/15 dark:to-purple-950/10" },
 ];
+
+/** Small fixed-colour preview of a look, so both are recognisable whichever one is active. */
+function ThemeSwatch({ theme }: { theme: AppTheme }) {
+  const studio = (
+    <span className="flex h-full w-full flex-col justify-between bg-[#F3F0E9] p-1.5">
+      <span className="h-2 w-6 rounded-full bg-[#0D6E66]" />
+      <span className="h-2.5 w-full rounded-full bg-[#13201D]" />
+      <span className="h-1.5 w-4 rounded-full bg-[#C9F04A]" />
+    </span>
+  );
+  const iron = (
+    <span className="flex h-full w-full flex-col justify-between bg-[#121314] p-1.5">
+      <span className="h-2 w-6 rounded-[2px] bg-[#FF6B1A]" />
+      <span className="h-2.5 w-full rounded-[2px] bg-[#2E3034]" />
+      <span className="h-1.5 w-full bg-[repeating-linear-gradient(-45deg,#FF6B1A_0_3px,#121314_3px_6px)]" />
+    </span>
+  );
+  return (
+    <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border">
+      {theme === "studio" ? studio : theme === "iron" ? iron : (
+        <>
+          <span className="w-1/2 overflow-hidden">{studio}</span>
+          <span className="w-1/2 overflow-hidden">{iron}</span>
+        </>
+      )}
+    </span>
+  );
+}
 
 export default function SettingsPage() {
   const navigate = useNavigate();
@@ -102,19 +116,15 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
 
   // Appearance
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const stored = localStorage.getItem("coach-hub-theme");
-    return (stored as ThemeMode) || "light";
-  });
+  const [theme, setTheme] = useAppTheme();
   const [bgPreset, setBgPreset] = useState("none");
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null);
-  const profileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
-  const cameraProfileRef = useRef<HTMLInputElement>(null);
   const cameraCoverRef = useRef<HTMLInputElement>(null);
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
-  const [showIllustratedAvatarPicker, setShowIllustratedAvatarPicker] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [avatarStyle, setAvatarStyle] = useState<AvatarChoice["style"]>("plate");
+  const [avatarSymbol, setAvatarSymbol] = useState<AvatarChoice["symbol"]>("dumbbell");
   const [showCoverPicker, setShowCoverPicker] = useState(false);
   const [cropImage, setCropImage] = useState<string | null>(null);
   const [cropType, setCropType] = useState<"profile" | "cover">("profile");
@@ -128,7 +138,7 @@ export default function SettingsPage() {
       // Load email from profile as fallback
       const { data: profile } = await supabase
         .from("profiles")
-        .select("email, phone, bg_preset, profile_photo_url, cover_photo_url")
+        .select("full_name, email, phone, bg_preset, profile_photo_url, cover_photo_url, avatar_style, avatar_symbol")
         .eq("id", user.id)
         .single();
 
@@ -156,6 +166,9 @@ export default function SettingsPage() {
       }
 
       if (profile?.profile_photo_url) setProfilePhoto(profile.profile_photo_url);
+      setFullName(profile?.full_name ?? "");
+      if (profile?.avatar_style === "crest") setAvatarStyle("crest");
+      if (isAvatarSymbol(profile?.avatar_symbol)) setAvatarSymbol(profile.avatar_symbol);
       if (profile?.cover_photo_url) setCoverPhoto(profile.cover_photo_url);
     } catch (err) {
       console.error("Failed to load settings:", err);
@@ -167,19 +180,6 @@ export default function SettingsPage() {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else if (theme === "light") {
-      root.classList.remove("dark");
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      root.classList.toggle("dark", prefersDark);
-    }
-    localStorage.setItem("coach-hub-theme", theme);
-  }, [theme]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: "profile" | "cover") => {
     const file = e.target.files?.[0];
@@ -301,6 +301,8 @@ export default function SettingsPage() {
           email,
           profile_photo_url: profilePhotoUrl || "",
           cover_photo_url: coverPhotoUrl || "",
+          avatar_style: avatarStyle,
+          avatar_symbol: avatarSymbol,
         })
         .eq("id", user.id);
 
@@ -334,10 +336,10 @@ export default function SettingsPage() {
     });
   };
 
-  const themeOptions: { value: ThemeMode; label: string; icon: React.ElementType }[] = [
-    { value: "light", label: "Světlý", icon: Sun },
-    { value: "dark", label: "Tmavý", icon: Moon },
-    { value: "system", label: "Systém", icon: Monitor },
+  const themeOptions: { value: AppTheme; label: string; hint: string; icon: React.ElementType }[] = [
+    { value: "studio", label: "Studio", hint: "Světlý a elegantní", icon: Sun },
+    { value: "iron", label: "Iron", hint: "Tmavý industriál", icon: Moon },
+    { value: "auto", label: "Automaticky", hint: "Ve dne Studio, v noci Iron podle telefonu", icon: Monitor },
   ];
 
   if (loading) {
@@ -407,23 +409,31 @@ export default function SettingsPage() {
         <CardContent className="space-y-6">
           {/* Theme toggle */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Režim zobrazení</Label>
-            <div className="flex gap-2">
+            <Label className="text-sm font-medium">Styl aplikace</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {themeOptions.map((opt) => {
                 const Icon = opt.icon;
                 const isActive = theme === opt.value;
                 return (
                   <button
                     key={opt.value}
+                    type="button"
                     onClick={() => setTheme(opt.value)}
-                    className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all ${
+                    aria-pressed={isActive}
+                    className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-all ${
                       isActive
-                        ? "border-primary bg-primary/10 text-primary shadow-sm"
-                        : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
+                        ? "border-primary bg-primary/10 shadow-sm"
+                        : "border-border bg-card hover:bg-accent"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                    {opt.label}
+                    <ThemeSwatch theme={opt.value} />
+                    <span className="min-w-0">
+                      <span className={`flex items-center gap-1.5 text-sm font-semibold ${isActive ? "text-primary" : "text-foreground"}`}>
+                        <Icon className="h-3.5 w-3.5" />
+                        {opt.label}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">{opt.hint}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -465,45 +475,14 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <Label className="text-sm font-medium">Fotografie</Label>
             <div className="grid gap-4 sm:grid-cols-2">
-              {/* Profile photo */}
+              {/* Avatar */}
               <div className="space-y-2">
-                <span className="text-xs text-muted-foreground">Profilová fotka</span>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden">
-                    {profilePhoto ? (
-                      <>
-                        <img src={profilePhoto} alt="Profil" className="h-full w-full object-cover" />
-                        <button
-                          onClick={() => setProfilePhoto(null)}
-                          className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </>
-                    ) : (
-                      <Image className="h-6 w-6 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => profileInputRef.current?.click()}>
-                        <Upload className="h-3.5 w-3.5 mr-1" /> Nahrát
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => cameraProfileRef.current?.click()}>
-                        <Camera className="h-3.5 w-3.5 mr-1" /> Foto
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setShowAvatarPicker(true)}>
-                        <ImageIcon className="h-3.5 w-3.5 mr-1" /> Avatar
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setShowIllustratedAvatarPicker(true)}>
-                        <Sparkles className="h-3.5 w-3.5 mr-1" /> Ilustrovaný avatar
-                      </Button>
-                    </div>
-                    <input ref={profileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, "profile")} />
-                    <input ref={cameraProfileRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => handleFileUpload(e, "profile")} />
-                    <p className="text-[11px] text-muted-foreground">Max 5 MB, JPG/PNG</p>
-                  </div>
-                </div>
+                <span className="text-xs text-muted-foreground">Avatar</span>
+                <AvatarEditor
+                  name={fullName}
+                  value={{ style: avatarStyle, symbol: avatarSymbol, photo: profilePhoto }}
+                  onChange={next => { setAvatarStyle(next.style); setAvatarSymbol(next.symbol); setProfilePhoto(next.photo); }}
+                />
               </div>
 
               {/* Cover photo */}
@@ -543,39 +522,6 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
-
-          {/* Avatar picker dialog */}
-          <Dialog open={showAvatarPicker} onOpenChange={setShowAvatarPicker}>
-            <DialogContent className="max-w-sm">
-              <DialogHeader>
-                <DialogTitle>Vyberte avatar</DialogTitle>
-              </DialogHeader>
-              <div className="grid grid-cols-3 gap-3">
-                {defaultAvatars.map((avatar) => (
-                  <button
-                    key={avatar.label}
-                    onClick={() => { openCropForDefault(avatar.src, "profile"); setShowAvatarPicker(false); }}
-                    className="rounded-xl border-2 border-border p-2 hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
-                  >
-                    <img src={avatar.src} alt={avatar.label} className="w-full aspect-square object-cover rounded-full" loading="lazy" />
-                    <p className="text-[10px] text-muted-foreground text-center mt-1">{avatar.label}</p>
-                  </button>
-                ))}
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Illustrated avatar picker dialog */}
-          <Dialog open={showIllustratedAvatarPicker} onOpenChange={setShowIllustratedAvatarPicker}>
-            <DialogContent className="max-w-sm">
-              <DialogHeader>
-                <DialogTitle>Vyberte ilustrovaný avatar</DialogTitle>
-              </DialogHeader>
-              <AvatarPicker
-                onSelect={(dataUrl) => { setProfilePhoto(dataUrl); setShowIllustratedAvatarPicker(false); }}
-              />
-            </DialogContent>
-          </Dialog>
 
           {/* Cover picker dialog */}
           <Dialog open={showCoverPicker} onOpenChange={setShowCoverPicker}>

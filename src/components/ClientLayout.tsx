@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
-import logoIcon from "@/assets/logo-coachhub-icon.png";
+import { Logo } from "@/components/Logo";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Dumbbell, Calendar, MessageSquare, TrendingUp,
@@ -15,6 +14,7 @@ import { detachPushBeforeSignOut } from "@/lib/push";
 import { toast } from "@/hooks/use-toast";
 import WorkoutSessionPrompt from "./WorkoutSessionPrompt";
 import TabOrderDialog from "@/components/TabOrderDialog";
+import { MobileNav, useMobileNavPadding } from "@/components/MobileNav";
 
 const navItems = [
   { to: "/klient", icon: LayoutDashboard, label: "Přehled" },
@@ -34,7 +34,7 @@ const bottomItems = [
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileMore, setMobileMore] = useState(false);
+  const navPadding = useMobileNavPadding();
   const [editTabsOpen, setEditTabsOpen] = useState(false);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
@@ -60,83 +60,17 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   if (isMobile) {
     return (
       <div className="flex flex-col h-screen bg-background safe-top">
-        <main className="flex-1 overflow-y-auto pb-16">
+        <main className={cn("flex-1 overflow-y-auto", navPadding)}>
           {children}
         </main>
 
-        {mobileMore && (
-          <div className="fixed inset-0 z-40" onClick={() => setMobileMore(false)}>
-            <div className="absolute bottom-16 left-0 right-0 bg-card border-t border-border shadow-elevated rounded-t-2xl p-3 animate-in slide-in-from-bottom-4" onClick={e => e.stopPropagation()}>
-              <div className="grid grid-cols-4 gap-1">
-                {mobileOverflowFull.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.to === "/klient"}
-                    onClick={() => setMobileMore(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        "flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium transition-colors",
-                        isActive ? "text-primary bg-primary/10" : "text-muted-foreground"
-                      )
-                    }
-                  >
-                    <item.icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
-                <button
-                  onClick={() => { setMobileMore(false); handleLogout(); }}
-                  className="flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium text-muted-foreground"
-                >
-                  <LogOut className="h-5 w-5" />
-                  <span>Odhlásit</span>
-                </button>
-                <button
-                  onClick={() => { setMobileMore(false); setEditTabsOpen(true); }}
-                  className="flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium text-muted-foreground"
-                >
-                  <Pencil className="h-5 w-5" />
-                  <span>Upravit</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <nav className="fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-sm border-t border-border safe-bottom">
-          <div className="flex items-center justify-around h-14 px-1">
-            {mainItems.map((item) => {
-              const fullItem = navItems.find(n => n.to === item.to)!;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === "/klient"}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex flex-col items-center gap-0.5 min-w-[3rem] py-1 text-[10px] font-medium transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground"
-                    )
-                  }
-                >
-                  <fullItem.icon className="h-5 w-5" />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
-            <button
-              onClick={() => setMobileMore(!mobileMore)}
-              className={cn(
-                "flex flex-col items-center gap-0.5 min-w-[3rem] py-1 text-[10px] font-medium transition-colors",
-                mobileMore ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <MoreHorizontal className="h-5 w-5" />
-              <span>Více</span>
-            </button>
-          </div>
-        </nav>
+        <MobileNav
+          items={mainItems.map(item => navItems.find(n => n.to === item.to)!)}
+          overflow={mobileOverflowFull}
+          rootPath="/klient"
+          onLogout={handleLogout}
+          onEditTabs={() => setEditTabsOpen(true)}
+        />
 
         <TabOrderDialog
           open={editTabsOpen}
@@ -167,11 +101,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         <div className="flex h-24 items-center justify-between px-5 border-b border-border">
           {!collapsed ? (
             <div className="flex items-center gap-3">
-              <img src={logoHorizontal} alt="Coach Hub" className="h-20" />
+              <Logo className="h-20" />
               <span className="text-sm font-medium text-muted-foreground">klient</span>
             </div>
           ) : (
-            <img src={logoIcon} alt="Coach Hub" className="h-14 w-14" />
+            <Logo variant="icon" className="h-11 w-11 rounded-md" />
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}

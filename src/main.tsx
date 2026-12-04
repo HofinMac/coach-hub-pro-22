@@ -3,6 +3,9 @@ import App from "./App.tsx";
 import "./index.css";
 import { supabase } from "@/integrations/supabase/client";
 import { setupPwaUpdates } from "@/lib/pwa-update";
+import { initTheme } from "@/lib/theme";
+
+initTheme();
 
 // Sign out on tab close if "remember me" was unchecked
 window.addEventListener("beforeunload", () => {

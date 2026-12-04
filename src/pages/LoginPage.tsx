@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
+import { Logo } from "@/components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-subtle flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="text-center mb-12">
-          <Link to="/"><img src={logoHorizontal} alt="Coach Hub" className="h-24 mx-auto" /></Link>
+          <Link to="/"><Logo className="h-24 mx-auto" /></Link>
           <p className="text-sm text-muted-foreground mt-2">Přihlaste se ke svému účtu</p>
           <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mt-3 transition-colors">
             ← Zpět na hlavní stránku

@@ -778,6 +778,8 @@ export type Database = {
       profiles: {
         Row: {
           assigned_coach_id: string | null
+          avatar_style: string
+          avatar_symbol: string
           bg_preset: string | null
           bio: string | null
           brand_name: string | null
@@ -807,6 +809,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_coach_id?: string | null
+          avatar_style?: string
+          avatar_symbol?: string
           bg_preset?: string | null
           bio?: string | null
           brand_name?: string | null
@@ -835,6 +839,8 @@ export type Database = {
         }
         Update: {
           assigned_coach_id?: string | null
+          avatar_style?: string
+          avatar_symbol?: string
           bg_preset?: string | null
           bio?: string | null
           brand_name?: string | null

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -8,10 +9,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Check, Loader2, Plus, X } from "lucide-react";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { toast } from "sonner";
 import {
-  from, requireUserId, fetchCoachClients, initialsOf, formatCzk,
+  from, requireUserId, fetchCoachClients, formatCzk,
   type ClientPackageRow, type PaymentRow, type PaymentStatus, type ProfileRow,
 } from "@/lib/db";
 
@@ -187,7 +187,7 @@ export default function PaymentsPage() {
                       <tr key={pkg.id} className={`hover:bg-subtle transition-colors ${active ? '' : 'opacity-60'}`}>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <AvatarCircle initials={initialsOf(name)} size="sm" />
+                            <UserAvatar name={name} size={32} />
                             <span className="text-sm font-medium text-foreground">{name}</span>
                           </div>
                         </td>

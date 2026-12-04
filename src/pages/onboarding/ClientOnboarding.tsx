@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { User, Target, Activity, CheckCircle2, ArrowRight, ArrowLeft, Upload, X, Image } from "lucide-react";
+import { User, Target, Activity, CheckCircle2, ArrowRight, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { AvatarPicker } from "@/components/AvatarPicker";
+import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEditor";
+import { CrestBadge, PlateBadge } from "@/components/avatar/Badges";
 import { from } from "@/lib/db";
 
 /** Parses "75", "75,5" or "75.5"; returns null for empty / invalid input. */
@@ -58,7 +59,8 @@ export default function ClientOnboarding() {
   const [gender, setGender] = useState("");
   const [phone, setPhone] = useState("");
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
-  const profileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarStyle, setAvatarStyle] = useState<AvatarChoice["style"]>("plate");
+  const [avatarSymbol, setAvatarSymbol] = useState<AvatarChoice["symbol"]>("dumbbell");
 
   // Step 2 – current state
   const [weight, setWeight] = useState("");
@@ -99,16 +101,6 @@ export default function ClientOnboarding() {
   const toggleGoal = (g: string) =>
     setGoals(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { toast.error("Nahrajte prosím obrázek"); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error("Max 5 MB"); return; }
-    const reader = new FileReader();
-    reader.onload = () => setProfilePhoto(reader.result as string);
-    reader.readAsDataURL(file);
-  };
-
   const uploadPhotoToStorage = async (dataUrl: string): Promise<string> => {
     if (!userId) return "";
     const base64 = dataUrl.split(",")[1];
@@ -143,6 +135,8 @@ export default function ClientOnboarding() {
       .update({
         full_name: fullName,
         profile_photo_url: profilePhotoUrl,
+        avatar_style: avatarStyle,
+        avatar_symbol: avatarSymbol,
         phone: phone.trim() || null,
         onboarding_done: true,
       })
@@ -230,32 +224,12 @@ export default function ClientOnboarding() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm">Profilová fotka</Label>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden">
-                    {profilePhoto ? (
-                      <>
-                        <img src={profilePhoto} alt="Profil" className="h-full w-full object-cover" />
-                        <button onClick={() => setProfilePhoto(null)} className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center">
-                          <X className="h-3 w-3" />
-                        </button>
-                      </>
-                    ) : (
-                      <Image className="h-6 w-6 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div>
-                    <Button variant="outline" size="sm" type="button" onClick={() => profileInputRef.current?.click()}>
-                      <Upload className="h-3.5 w-3.5 mr-1.5" />Nahrát
-                    </Button>
-                    <input ref={profileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
-                    <p className="text-[11px] text-muted-foreground mt-1">Max 5 MB</p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1.5">Nebo vyber ilustrovaný avatar jako profilovou fotku:</p>
-                  <AvatarPicker onSelect={setProfilePhoto} />
-                </div>
+                <Label className="text-sm">Avatar</Label>
+                <AvatarEditor
+                  name={fullName}
+                  value={{ style: avatarStyle, symbol: avatarSymbol, photo: profilePhoto }}
+                  onChange={next => { setAvatarStyle(next.style); setAvatarSymbol(next.symbol); setProfilePhoto(next.photo); }}
+                />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
@@ -419,9 +393,7 @@ export default function ClientOnboarding() {
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">Zkontroluj si údaje. Vše můžeš později změnit v Nastavení.</p>
               <div className="rounded-lg bg-subtle p-4 space-y-3 text-sm">
-                {profilePhoto && (
-                  <img src={profilePhoto} alt="Profil" className="h-12 w-12 rounded-full object-cover border border-border" />
-                )}
+                {avatarStyle === "crest" ? <CrestBadge name={fullName} symbol={avatarSymbol} size={48} /> : <PlateBadge name={fullName} photoUrl={profilePhoto} size={48} />}
                 <div><span className="font-medium text-foreground">Jméno:</span> <span className="text-muted-foreground">{fullName}</span></div>
                 {age && <div><span className="font-medium text-foreground">Věk:</span> <span className="text-muted-foreground">{age} let</span></div>}
                 {weight && <div><span className="font-medium text-foreground">Váha:</span> <span className="text-muted-foreground">{weight} kg</span></div>}

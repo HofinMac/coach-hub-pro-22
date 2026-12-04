@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Download, Smartphone, Share, PlusSquare, Check, ArrowRight } from "lucide-react";
 import logoSquare from "@/assets/logo-coachhub-square.png";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 
 export default function InstallPage() {
@@ -13,7 +13,7 @@ export default function InstallPage() {
       <div className="w-full max-w-md text-center">
         <div className="mb-10">
           <img src={logoSquare} alt="Coach Hub" className="h-24 w-24 rounded-2xl mx-auto mb-6" />
-          <img src={logoHorizontal} alt="Coach Hub" className="h-16 mx-auto mb-3" />
+          <Logo className="h-16 mx-auto mb-3" />
           <p className="text-muted-foreground mt-2 text-sm max-w-xs mx-auto">
             Přidejte si Coach Hub na domovskou obrazovku a používejte ho jako běžnou aplikaci.
           </p>

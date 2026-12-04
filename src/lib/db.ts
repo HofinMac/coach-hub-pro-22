@@ -40,6 +40,8 @@ export interface ProfileRow {
   email: string;
   phone: string | null;
   profile_photo_url: string | null;
+  avatar_style?: string | null;
+  avatar_symbol?: string | null;
   role: "coach" | "client" | "admin";
   assigned_coach_id: string | null;
   created_at: string;
@@ -194,7 +196,7 @@ export interface GymReviewRow {
 export async function fetchCoachClients(coachId: string): Promise<ProfileRow[]> {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, profile_photo_url, role, assigned_coach_id, created_at")
+    .select("id, full_name, email, phone, profile_photo_url, avatar_style, avatar_symbol, role, assigned_coach_id, created_at")
     .eq("assigned_coach_id", coachId)
     .order("full_name");
   if (error) throw error;

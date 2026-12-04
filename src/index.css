@@ -1,95 +1,125 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Two looks (src/lib/theme.ts): Studio (light, elegant) and Iron (dark, industrial).
+ * Iron is applied with the `dark` class, so `dark:` utilities belong to Iron.
+ */
 @layer base {
+  /* ── Studio ─────────────────────────────────────────────── */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 42 30% 93%;
+    --foreground: 166 26% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 166 26% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 166 26% 10%;
 
-    --primary: 175 84% 32%;
+    --primary: 175 79% 24%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 41 32% 87%;
+    --secondary-foreground: 166 26% 10%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 42 24% 89%;
+    --muted-foreground: 146 4% 45%;
 
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 162 37% 90%;
+    --accent-foreground: 175 79% 20%;
 
-    --destructive: 347 77% 60%;
+    /* Call-to-action highlight (lime in Studio, amber in Iron) */
+    --highlight: 74 85% 62%;
+    --highlight-foreground: 166 26% 10%;
+
+    --destructive: 11 78% 56%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 160 84% 39%;
+    --success: 160 70% 32%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --subtle: 210 40% 98%;
+    --subtle: 42 30% 96%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 175 84% 32%;
+    --border: 41 24% 86%;
+    --input: 41 24% 84%;
+    --ring: 175 79% 24%;
 
-    --radius: 0.75rem;
-    --radius-inner: 0.5rem;
+    --radius: 1.25rem;
+    --radius-inner: 0.875rem;
 
-    --sidebar-background: 210 40% 98%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 175 84% 32%;
+    --sidebar-background: 42 30% 96%;
+    --sidebar-foreground: 166 26% 10%;
+    --sidebar-primary: 175 79% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 40% 96%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 175 84% 32%;
+    --sidebar-accent: 162 37% 90%;
+    --sidebar-accent-foreground: 175 79% 20%;
+    --sidebar-border: 41 24% 86%;
+    --sidebar-ring: 175 79% 24%;
 
-    --shadow-card: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.02), 0 10px 15px -3px rgba(0,0,0,.03);
-    --shadow-elevated: 0 0 0 1px rgba(0,0,0,.05), 0 4px 8px rgba(0,0,0,.04), 0 20px 30px -6px rgba(0,0,0,.06);
+    --shadow-card: 0 1px 0 rgba(19,32,29,.04), 0 12px 28px -18px rgba(19,32,29,.22);
+    --shadow-elevated: 0 1px 0 rgba(19,32,29,.05), 0 24px 48px -20px rgba(19,32,29,.32);
 
-    --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
-    --font-mono: 'Geist Mono', ui-monospace, monospace;
+    --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-mono: 'Manrope', system-ui, sans-serif;
+    --display-transform: none;
+    --display-weight: 500;
+    --display-tracking: -0.02em;
   }
 
+  /* ── Iron ───────────────────────────────────────────────── */
   .dark {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 98%;
-    --card: 222 40% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 40% 8%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 175 84% 36%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 20% 12%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 220 20% 14%;
-    --muted-foreground: 215 16% 60%;
-    --accent: 220 20% 14%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 347 62% 40%;
-    --destructive-foreground: 210 40% 98%;
-    --subtle: 222 40% 6%;
-    --border: 220 20% 16%;
-    --input: 220 20% 16%;
-    --ring: 175 84% 36%;
-    --sidebar-background: 222 40% 6%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 175 84% 36%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 14%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 220 20% 16%;
-    --sidebar-ring: 175 84% 36%;
+    --background: 210 5% 7%;
+    --foreground: 48 9% 92%;
+    --card: 220 5% 11%;
+    --card-foreground: 48 9% 92%;
+    --popover: 220 5% 11%;
+    --popover-foreground: 48 9% 92%;
+    --primary: 21 100% 55%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 225 5% 15%;
+    --secondary-foreground: 48 9% 92%;
+    --muted: 225 5% 15%;
+    --muted-foreground: 223 3% 56%;
+    --accent: 228 6% 18%;
+    --accent-foreground: 48 9% 92%;
+    --highlight: 39 100% 56%;
+    --highlight-foreground: 0 0% 7%;
+    --destructive: 0 84% 63%;
+    --destructive-foreground: 0 0% 7%;
+    --success: 142 69% 58%;
+    --success-foreground: 0 0% 7%;
+    --warning: 39 100% 56%;
+    --warning-foreground: 0 0% 7%;
+    --subtle: 210 5% 9%;
+    --border: 220 6% 19%;
+    --input: 220 6% 22%;
+    --ring: 21 100% 55%;
+    --radius: 0.375rem;
+    --radius-inner: 0.25rem;
+    --sidebar-background: 210 5% 6%;
+    --sidebar-foreground: 48 9% 92%;
+    --sidebar-primary: 21 100% 55%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 228 6% 16%;
+    --sidebar-accent-foreground: 48 9% 92%;
+    --sidebar-border: 220 6% 17%;
+    --sidebar-ring: 21 100% 55%;
+    --shadow-card: 0 0 0 1px rgba(255,255,255,.02), 0 8px 20px -12px rgba(0,0,0,.6);
+    --shadow-elevated: 0 0 0 1px rgba(255,255,255,.03), 0 24px 40px -16px rgba(0,0,0,.7);
+    --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --display-transform: uppercase;
+    --display-weight: 700;
+    --display-tracking: 0.02em;
   }
 }
 
@@ -99,6 +129,30 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-transform: var(--display-transform);
+  }
+  /* Small caption: plain in Studio, condensed caps in Iron */
+  .label-caps {
+    font-weight: 600;
+  }
+  .dark .label-caps {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  /* Iron hazard stripes (group lessons, accents) */
+  .hazard-stripes {
+    background: repeating-linear-gradient(-45deg, hsl(var(--primary)) 0 8px, transparent 8px 16px);
+  }
+  /* Iron: fine concrete grain behind everything */
+  .dark body {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 }
 

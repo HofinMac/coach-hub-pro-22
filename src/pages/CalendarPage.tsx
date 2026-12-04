@@ -1,7 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { layoutOverlaps } from "@/lib/calendar-layout";
 import { from } from "@/lib/db";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +21,8 @@ import { supabase } from "@/integrations/supabase/client";
 import CreateSlotDialog from "@/components/CreateSlotDialog";
 import ShareSlotsDialog from "@/components/ShareSlotsDialog";
 import SlotDetailDialog from "@/components/SlotDetailDialog";
+import { MobileDayAgenda } from "@/components/calendar/MobileDayAgenda";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type ViewMode = "day" | "week" | "month";
 type DisplayMode = "graphic" | "text";
@@ -103,7 +104,9 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 6);
 export default function CalendarPage() {
   const today = new Date();
   const [currentDate, setCurrentDate] = useState(today);
-  const [viewMode, setViewMode] = useState<ViewMode>("week");
+  const isMobile = useIsMobile();
+  // Phones start on the day agenda; the week grid is too narrow there.
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (window.matchMedia("(max-width: 767px)").matches ? "day" : "week"));
   const [displayMode, setDisplayMode] = useState<DisplayMode>("graphic");
   const [createSlotOpen, setCreateSlotOpen] = useState(false);
   // Fresh dialog per opening (key) with the tapped day/hour prefilled.
@@ -463,22 +466,36 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="p-6 max-w-[1200px] mx-auto animate-fade-in">
-      <PageHeader title="Kalendář" description="Správa rozvrhu a volných termínů">
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShareOpen(true)}>
-            <Share2 className="h-3.5 w-3.5" /> Sdílet termíny
-          </Button>
-          <Button size="sm" className="gap-1.5" onClick={() => openCreate(currentDate)}>
-            <CalendarPlus className="h-3.5 w-3.5" /> Nový termín
+    <div className="p-4 sm:p-6 max-w-[1200px] mx-auto animate-fade-in">
+      {isMobile ? (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="label-caps text-xs text-muted-foreground dark:text-primary first-letter:uppercase">
+              {format(currentDate, "LLLL yyyy", { locale: cs })}
+            </p>
+            <h1 className="text-[1.75rem] leading-tight text-foreground">Kalendář</h1>
+          </div>
+          <Button size="icon" variant="outline" className="h-11 w-11 rounded-full dark:rounded-md" aria-label="Sdílet termíny" onClick={() => setShareOpen(true)}>
+            <Share2 className="h-4 w-4" />
           </Button>
         </div>
-      </PageHeader>
+      ) : (
+        <PageHeader title="Kalendář" description="Správa rozvrhu a volných termínů">
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShareOpen(true)}>
+              <Share2 className="h-3.5 w-3.5" /> Sdílet termíny
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => openCreate(currentDate)}>
+              <CalendarPlus className="h-3.5 w-3.5" /> Nový termín
+            </Button>
+          </div>
+        </PageHeader>
+      )}
 
       {/* Pending requests banner */}
       {pendingBookings.length > 0 && (
         <div className="mb-4 space-y-2">
-          <div className="rounded-xl bg-warning/10 border border-warning/20 p-3">
+          <div className="rounded-lg bg-warning/10 border border-warning/20 p-3">
             <div className="flex items-center gap-3 mb-2">
               <Clock className="h-4 w-4 text-warning shrink-0" />
               <p className="text-sm font-medium text-foreground">
@@ -489,7 +506,7 @@ export default function CalendarPage() {
               {pendingBookings.map(pb => {
                 const start = new Date(pb.slot.start_time);
                 return (
-                  <div key={pb.id} className="flex items-center justify-between bg-card rounded-lg p-2.5 border border-border">
+                  <div key={pb.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between bg-card rounded-lg p-2.5 border border-border">
                     <div className="flex items-center gap-3 min-w-0">
                       <div>
                         <p className="text-sm font-medium text-foreground truncate">
@@ -500,7 +517,7 @@ export default function CalendarPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                    <div className="flex items-center justify-end gap-1 shrink-0 sm:ml-2">
                       <Button size="sm" variant="outline" className="h-7 gap-1 text-destructive"
                         onClick={() => handleQuickReject(pb.id, pb.slot)}>
                         <X className="h-3 w-3" /> Zamítnout
@@ -520,7 +537,7 @@ export default function CalendarPage() {
 
       {/* Toolbar */}
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", isMobile && viewMode === "day" && "hidden")}>
           <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -530,19 +547,19 @@ export default function CalendarPage() {
           </Button>
           <h2 className="text-sm font-semibold text-foreground ml-2 capitalize">{headerLabel()}</h2>
         </div>
-        <div className="flex items-center gap-1">
-          <div className="flex bg-muted rounded-lg p-0.5">
+        <div className={cn("flex items-center gap-1", isMobile && "w-full")}>
+          <div className={cn("flex bg-muted rounded-lg p-0.5", isMobile && "w-full")}>
             {(["day", "week", "month"] as ViewMode[]).map(vm => (
               <button key={vm} onClick={() => setViewMode(vm)}
-                className={cn("px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                className={cn("px-3 py-1.5 rounded-md text-xs font-medium transition-colors", isMobile && "flex-1 py-2",
                   viewMode === vm ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 )}>
                 {vm === "day" ? "Den" : vm === "week" ? "Týden" : "Měsíc"}
               </button>
             ))}
           </div>
-          <div className="w-px h-6 bg-border mx-1" />
-          <div className="flex bg-muted rounded-lg p-0.5">
+          <div className={cn("w-px h-6 bg-border mx-1", isMobile && "hidden")} />
+          <div className={cn("flex bg-muted rounded-lg p-0.5", isMobile && "hidden")}>
             <button onClick={() => setDisplayMode("graphic")}
               className={cn("p-1.5 rounded-md transition-colors",
                 displayMode === "graphic" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
@@ -560,10 +577,22 @@ export default function CalendarPage() {
       </div>
 
       {/* Calendar content */}
-      <div className="rounded-xl bg-card shadow-card overflow-hidden">
+      {isMobile && viewMode === "day" ? (
+        loading ? <p className="p-8 text-center text-sm text-muted-foreground">Načítám...</p> : (
+          <MobileDayAgenda
+            date={currentDate}
+            onDateChange={setCurrentDate}
+            slots={slots}
+            peopleOf={s => slotPeople(s as SlotWithBookings)}
+            onSelect={s => setSelectedSlot(s as SlotWithBookings)}
+            onCreate={openCreate}
+          />
+        )
+      ) : (
+      <div className="rounded-lg bg-card shadow-card overflow-hidden dark:border dark:border-border">
         {loading ? (
           <p className="p-8 text-center text-sm text-muted-foreground">Načítám...</p>
-        ) : displayMode === "text" ? (
+        ) : displayMode === "text" || (isMobile && viewMode === "week") ? (
           <>
             {viewMode === "month" ? (
               <div>
@@ -623,6 +652,18 @@ export default function CalendarPage() {
           </>
         )}
       </div>
+      )}
+
+      {isMobile && (
+        <button
+          type="button"
+          aria-label="Nový termín"
+          onClick={() => openCreate(currentDate)}
+          className="fixed bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elevated dark:rounded-md"
+        >
+          <Plus className="h-7 w-7" />
+        </button>
+      )}
 
       <CreateSlotDialog
         key={createPrefill.key}
