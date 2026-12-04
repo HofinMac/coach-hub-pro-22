@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { detachPushBeforeSignOut } from "@/lib/push";
 import { toast } from "@/hooks/use-toast";
 import TabOrderDialog from "@/components/TabOrderDialog";
+import { MobileNav, useMobileNavPadding } from "@/components/MobileNav";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Přehled" },
@@ -30,7 +31,7 @@ const settingsItem = { to: "/settings", icon: Settings, label: "Nastavení" };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileMore, setMobileMore] = useState(false);
+  const navPadding = useMobileNavPadding();
   const [editTabsOpen, setEditTabsOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const isMobile = useIsMobile();
@@ -73,83 +74,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (isMobile) {
     return (
       <div className="flex flex-col h-screen bg-background safe-top">
-        <main className="flex-1 overflow-y-auto pb-16">
+        <main className={cn("flex-1 overflow-y-auto", navPadding)}>
           {children}
         </main>
 
-        {/* Mobile overflow menu */}
-        {mobileMore && (
-          <div className="fixed inset-0 z-40" onClick={() => setMobileMore(false)}>
-            <div className="absolute bottom-16 left-0 right-0 bg-card border-t border-border shadow-elevated rounded-t-2xl p-3 animate-in slide-in-from-bottom-4" onClick={e => e.stopPropagation()}>
-              <div className="grid grid-cols-4 gap-1">
-                {mobileOverflowFull.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileMore(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        "flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium transition-colors",
-                        isActive ? "text-primary bg-primary/10" : "text-muted-foreground"
-                      )
-                    }
-                  >
-                    <item.icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
-                <button
-                  onClick={() => { setMobileMore(false); handleLogout(); }}
-                  className="flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium text-muted-foreground"
-                >
-                  <LogOut className="h-5 w-5" />
-                  <span>Odhlásit</span>
-                </button>
-                <button
-                  onClick={() => { setMobileMore(false); setEditTabsOpen(true); }}
-                  className="flex flex-col items-center gap-1 rounded-xl py-3 text-[10px] font-medium text-muted-foreground"
-                >
-                  <Pencil className="h-5 w-5" />
-                  <span>Upravit</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Bottom tab bar */}
-        <nav className="fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-sm border-t border-border safe-bottom">
-          <div className="flex items-center justify-around h-14 px-1">
-            {mainItems.map((item) => {
-              const fullItem = navItems.find(n => n.to === item.to)!;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex flex-col items-center gap-0.5 min-w-[3rem] py-1 text-[10px] font-medium transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground"
-                    )
-                  }
-                >
-                  <fullItem.icon className="h-5 w-5" />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
-            <button
-              onClick={() => setMobileMore(!mobileMore)}
-              className={cn(
-                "flex flex-col items-center gap-0.5 min-w-[3rem] py-1 text-[10px] font-medium transition-colors",
-                mobileMore ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <MoreHorizontal className="h-5 w-5" />
-              <span>Více</span>
-            </button>
-          </div>
-        </nav>
+        <MobileNav
+          items={mainItems.map(item => navItems.find(n => n.to === item.to)!)}
+          overflow={mobileOverflowFull}
+          onLogout={handleLogout}
+          onEditTabs={() => setEditTabsOpen(true)}
+        />
 
         <TabOrderDialog
           open={editTabsOpen}

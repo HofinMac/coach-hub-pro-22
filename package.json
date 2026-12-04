@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:mock": "vite --config dev/mock/vite.config.ts --port 8090"
   },
   "dependencies": {
     "@dicebear/collection": "^9.4.2",
