@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { useQuery } from "@tanstack/react-query";
 import { format, formatDistanceToNowStrict, startOfDay, endOfDay, subDays, isToday } from "date-fns";
 import { cs } from "date-fns/locale";
@@ -10,8 +11,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { EnablePushBanner } from "@/components/EnablePushBanner";
-import { AvatarCircle } from "@/components/AvatarCircle";
-import { from, rpc, requireUserId, fetchCoachClients, initialsOf, type ProfileRow } from "@/lib/db";
+import { from, rpc, requireUserId, fetchCoachClients, type ProfileRow } from "@/lib/db";
 
 const INACTIVITY_DAYS = 14;
 
@@ -154,6 +154,8 @@ export default function CoachDashboard() {
   const [profile, setProfile] = useState<{
     full_name: string;
     profile_photo_url: string | null;
+    avatar_style: string | null;
+    avatar_symbol: string | null;
     cover_photo_url: string | null;
     bg_preset: string | null;
   } | null>(null);
@@ -164,7 +166,7 @@ export default function CoachDashboard() {
       if (!user) return;
       const { data } = await supabase
         .from("profiles")
-        .select("full_name, profile_photo_url, cover_photo_url, bg_preset")
+        .select("full_name, profile_photo_url, avatar_style, avatar_symbol, cover_photo_url, bg_preset")
         .eq("id", user.id)
         .single();
       if (data) setProfile(data);
@@ -240,12 +242,8 @@ export default function CoachDashboard() {
 
       <div className={cn("flex items-center justify-between pb-4 sm:pb-6", profile?.cover_photo_url && "-mt-10 sm:-mt-12")}>
         <div className="flex items-center gap-3 sm:gap-4">
-          {profile?.profile_photo_url && (
-            <img
-              src={profile.profile_photo_url}
-              alt="Profilová fotka"
-              className="h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover border-4 border-background shadow-lg"
-            />
+          {profile && (
+            <UserAvatar profile={profile} size={96} className="h-16 w-16 sm:h-24 sm:w-24 drop-shadow-lg" />
           )}
           <div>
             <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-foreground">Přehled</h1>
@@ -330,7 +328,7 @@ export default function CoachDashboard() {
             <div className="divide-y divide-border">
               {stats.atRisk.slice(0, 5).map(({ client, reason }) => (
                 <Link key={client.id} to={`/clients/${client.id}`} className="flex items-center gap-3 p-4 hover:bg-subtle transition-colors">
-                  <AvatarCircle initials={initialsOf(client.full_name)} size="sm" />
+                  <UserAvatar profile={client} size={36} />
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{client.full_name || client.email}</p>
                     <p className="text-xs text-destructive mt-0.5">{reason}</p>

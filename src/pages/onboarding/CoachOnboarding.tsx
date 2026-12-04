@@ -10,9 +10,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { GraduationCap, User, DollarSign, CheckCircle2, ArrowRight, ArrowLeft, Palette, Upload, X, Image, AlertTriangle } from "lucide-react";
+import { GraduationCap, User, DollarSign, CheckCircle2, ArrowRight, ArrowLeft, Palette, Upload, X, AlertTriangle } from "lucide-react";
 import TrainingLocationSelect from "@/components/TrainingLocationSelect";
-import { AvatarPicker } from "@/components/AvatarPicker";
+import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEditor";
+import { CrestBadge, PlateBadge } from "@/components/avatar/Badges";
 
 const STEPS = [
   { icon: User, label: "Základní údaje" },
@@ -74,9 +75,10 @@ export default function CoachOnboarding() {
   // Step 4 – branding
   const [brandName, setBrandName] = useState("");
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+  const [avatarStyle, setAvatarStyle] = useState<AvatarChoice["style"]>("plate");
+  const [avatarSymbol, setAvatarSymbol] = useState<AvatarChoice["symbol"]>("dumbbell");
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null);
   const [logoPhoto, setLogoPhoto] = useState<string | null>(null);
-  const profileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
@@ -185,6 +187,8 @@ export default function CoachOnboarding() {
         max_clients: parseInt(maxClients) || 0,
         brand_name: brandName,
         profile_photo_url: profilePhotoUrl,
+        avatar_style: avatarStyle,
+        avatar_symbol: avatarSymbol,
         cover_photo_url: coverPhotoUrl,
         logo_url: logoUrl,
         onboarding_done: true,
@@ -385,32 +389,6 @@ export default function CoachOnboarding() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                {/* Profile photo */}
-                <div className="space-y-2">
-                  <Label className="text-sm">Profilová fotka</Label>
-                  <div className="flex items-center gap-3">
-                    <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden">
-                      {profilePhoto ? (
-                        <>
-                          <img src={profilePhoto} alt="Profil" className="h-full w-full object-cover" />
-                          <button onClick={() => setProfilePhoto(null)} className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center">
-                            <X className="h-3 w-3" />
-                          </button>
-                        </>
-                      ) : (
-                        <Image className="h-6 w-6 text-muted-foreground" />
-                      )}
-                    </div>
-                    <div>
-                      <Button variant="outline" size="sm" type="button" onClick={() => profileInputRef.current?.click()}>
-                        <Upload className="h-3.5 w-3.5 mr-1.5" />Nahrát
-                      </Button>
-                      <input ref={profileInputRef} type="file" accept="image/*" className="hidden" onChange={e => handleFileUpload(e, setProfilePhoto)} />
-                      <p className="text-[11px] text-muted-foreground mt-1">Max 5 MB</p>
-                    </div>
-                  </div>
-                </div>
-
                 {/* Logo */}
                 <div className="space-y-2">
                   <Label className="text-sm">Logo značky</Label>
@@ -439,8 +417,12 @@ export default function CoachOnboarding() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs text-muted-foreground">Nebo vyber ilustrovaný avatar jako profilovou fotku:</p>
-                <AvatarPicker onSelect={setProfilePhoto} />
+                <Label className="text-sm">Avatar</Label>
+                <AvatarEditor
+                  name={fullName}
+                  value={{ style: avatarStyle, symbol: avatarSymbol, photo: profilePhoto }}
+                  onChange={next => { setAvatarStyle(next.style); setAvatarSymbol(next.symbol); setProfilePhoto(next.photo); }}
+                />
               </div>
 
               {/* Cover photo */}
@@ -485,7 +467,7 @@ export default function CoachOnboarding() {
                 {trainingLocation && <div><span className="font-medium text-foreground">Místo:</span> <span className="text-muted-foreground">{trainingLocation}</span></div>}
                 <div><span className="font-medium text-foreground">Skupinové lekce:</span> <span className="text-muted-foreground">{offerGroup ? `Ano (max ${groupMaxSize || "?"} lidí)` : "Ne"}</span></div>
                 <div className="flex gap-3 pt-2">
-                  {profilePhoto && <img src={profilePhoto} alt="Profil" className="h-12 w-12 rounded-full object-cover border border-border" />}
+                  {avatarStyle === "crest" ? <CrestBadge name={fullName} symbol={avatarSymbol} size={48} /> : <PlateBadge name={fullName} photoUrl={profilePhoto} size={48} />}
                   {logoPhoto && <img src={logoPhoto} alt="Logo" className="h-12 w-12 rounded-lg object-contain border border-border p-1" />}
                 </div>
               </div>

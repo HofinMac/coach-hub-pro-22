@@ -1,4 +1,4 @@
-import { AvatarCircle } from "@/components/AvatarCircle";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Send, ArrowLeft, Loader2 } from "lucide-react";
@@ -9,7 +9,7 @@ import { cs } from "date-fns/locale";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
-import { from, rpc, requireUserId, fetchCoachClients, initialsOf, type MessageRow, type ProfileRow } from "@/lib/db";
+import { from, rpc, requireUserId, fetchCoachClients, type MessageRow, type ProfileRow } from "@/lib/db";
 
 const listTime = (iso: string) => {
   const d = parseISO(iso);
@@ -24,11 +24,7 @@ const bubbleTime = (iso: string) => {
 };
 
 function PersonAvatar({ profile }: { profile: ProfileRow }) {
-  return profile.profile_photo_url ? (
-    <img src={profile.profile_photo_url} alt={profile.full_name} className="h-7 w-7 rounded-full object-cover shrink-0" />
-  ) : (
-    <AvatarCircle initials={initialsOf(profile.full_name)} size="sm" />
-  );
+  return <UserAvatar profile={profile} size={32} />;
 }
 
 export default function MessagesPage() {

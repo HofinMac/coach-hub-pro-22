@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { PageHeader } from "@/components/PageHeader";
 import { MetricCard } from "@/components/MetricCard";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { supabase } from "@/integrations/supabase/client";
-import { initialsOf } from "@/lib/db";
 import { Building2, Gift, FileCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -17,7 +16,7 @@ export default function AdminPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, email, role, assigned_coach_id, specialties, created_at")
+        .select("id, full_name, email, role, assigned_coach_id, specialties, created_at, profile_photo_url, avatar_style, avatar_symbol")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -99,7 +98,7 @@ export default function AdminPage() {
               {sortedCoaches.map(coach => (
                 <tr key={coach.id} className="hover:bg-subtle transition-colors">
                   <td className="px-4 py-3 flex items-center gap-3">
-                    <AvatarCircle initials={initialsOf(coach.full_name)} size="sm" />
+                    <UserAvatar profile={coach} size={32} />
                     <div>
                       <p className="text-sm font-medium text-foreground">{coach.full_name || "Bez jména"}</p>
                       <p className="text-xs text-muted-foreground">{coach.email}</p>
@@ -130,7 +129,7 @@ export default function AdminPage() {
         ) : (
           profiles.slice(0, 10).map(p => (
             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
-              <AvatarCircle initials={initialsOf(p.full_name)} size="sm" />
+              <UserAvatar profile={p} size={32} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-foreground truncate">{p.full_name || "Bez jména"}</p>
                 <p className="text-xs text-muted-foreground truncate">{p.email}</p>

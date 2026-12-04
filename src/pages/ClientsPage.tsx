@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { publicAppUrl } from "@/lib/app-url";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,9 +27,6 @@ interface InviteRow {
   created_at: string;
   email_sent_at: string | null;
 }
-
-const initialsOf = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() ?? "").join("") || "?";
 
 export default function ClientsPage() {
   const [clients, setClients] = useState<ClientRow[]>([]);
@@ -227,7 +224,7 @@ export default function ClientsPage() {
               <tr key={client.id} className="hover:bg-subtle transition-colors group">
                 <td className="px-4 py-3">
                   <Link to={`/clients/${client.id}`} className="flex items-center gap-3">
-                    <AvatarCircle initials={initialsOf(client.full_name)} size="sm" />
+                    <UserAvatar profile={client} size={36} />
                     <div>
                       <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{client.full_name}</p>
                       <p className="text-xs text-muted-foreground">{client.email}</p>

@@ -49,3 +49,15 @@ export function useAppTheme() {
   }, [theme]);
   return [theme, setThemeState] as const;
 }
+
+/** The look currently on screen ("auto" already resolved); follows changes live. */
+export function useResolvedTheme(): ResolvedTheme {
+  const read = () => (document.documentElement.dataset.theme === "iron" ? "iron" : "studio");
+  const [resolved, setResolved] = useState<ResolvedTheme>(read);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setResolved(read()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+  return resolved;
+}

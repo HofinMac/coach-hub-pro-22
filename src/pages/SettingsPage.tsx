@@ -9,33 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Bell, Mail, Phone, Smartphone, Calendar, MessageSquare, CreditCard, Dumbbell, Star, Sun, Moon, Monitor, Upload, X, Image, Palette, Loader2, CalendarClock, Camera, ImageIcon, Sparkles, Download, Check, Share, PlusSquare } from "lucide-react";
+import { Bell, Mail, Phone, Smartphone, Calendar, MessageSquare, CreditCard, Dumbbell, Star, Sun, Moon, Monitor, Upload, X, Image, Palette, Loader2, CalendarClock, Camera, ImageIcon, Download, Check, Share, PlusSquare } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { AvatarPicker } from "@/components/AvatarPicker";
+import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEditor";
+import { isAvatarSymbol } from "@/components/avatar/symbols";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 
-import avatarMale1 from "@/assets/avatars/avatar-male-1.png";
-import avatarFemale1 from "@/assets/avatars/avatar-female-1.png";
-import avatarMale2 from "@/assets/avatars/avatar-male-2.png";
-import avatarFemale2 from "@/assets/avatars/avatar-female-2.png";
-import avatarMale3 from "@/assets/avatars/avatar-male-3.png";
-import avatarFemale3 from "@/assets/avatars/avatar-female-3.png";
 import cover1 from "@/assets/covers/vault-1.jpg";
 import cover2 from "@/assets/covers/vault-2.jpg";
 import cover3 from "@/assets/covers/vault-3.jpg";
 import cover4 from "@/assets/covers/vault-4.jpg";
 import { useAppTheme, type AppTheme } from "@/lib/theme";
-
-const defaultAvatars = [
-  { src: avatarMale1, label: "Trenér 1" },
-  { src: avatarFemale1, label: "Trenérka 1" },
-  { src: avatarMale2, label: "Trenér 2" },
-  { src: avatarFemale2, label: "Trenérka 2" },
-  { src: avatarMale3, label: "Trenér 3" },
-  { src: avatarFemale3, label: "Trenérka 3" },
-];
 
 const defaultCovers = [
   { src: cover1, label: "Vault Gym 1" },
@@ -134,12 +120,11 @@ export default function SettingsPage() {
   const [bgPreset, setBgPreset] = useState("none");
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null);
-  const profileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
-  const cameraProfileRef = useRef<HTMLInputElement>(null);
   const cameraCoverRef = useRef<HTMLInputElement>(null);
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
-  const [showIllustratedAvatarPicker, setShowIllustratedAvatarPicker] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [avatarStyle, setAvatarStyle] = useState<AvatarChoice["style"]>("plate");
+  const [avatarSymbol, setAvatarSymbol] = useState<AvatarChoice["symbol"]>("dumbbell");
   const [showCoverPicker, setShowCoverPicker] = useState(false);
   const [cropImage, setCropImage] = useState<string | null>(null);
   const [cropType, setCropType] = useState<"profile" | "cover">("profile");
@@ -153,7 +138,7 @@ export default function SettingsPage() {
       // Load email from profile as fallback
       const { data: profile } = await supabase
         .from("profiles")
-        .select("email, phone, bg_preset, profile_photo_url, cover_photo_url")
+        .select("full_name, email, phone, bg_preset, profile_photo_url, cover_photo_url, avatar_style, avatar_symbol")
         .eq("id", user.id)
         .single();
 
@@ -181,6 +166,9 @@ export default function SettingsPage() {
       }
 
       if (profile?.profile_photo_url) setProfilePhoto(profile.profile_photo_url);
+      setFullName(profile?.full_name ?? "");
+      if (profile?.avatar_style === "crest") setAvatarStyle("crest");
+      if (isAvatarSymbol(profile?.avatar_symbol)) setAvatarSymbol(profile.avatar_symbol);
       if (profile?.cover_photo_url) setCoverPhoto(profile.cover_photo_url);
     } catch (err) {
       console.error("Failed to load settings:", err);
@@ -313,6 +301,8 @@ export default function SettingsPage() {
           email,
           profile_photo_url: profilePhotoUrl || "",
           cover_photo_url: coverPhotoUrl || "",
+          avatar_style: avatarStyle,
+          avatar_symbol: avatarSymbol,
         })
         .eq("id", user.id);
 
@@ -485,45 +475,14 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <Label className="text-sm font-medium">Fotografie</Label>
             <div className="grid gap-4 sm:grid-cols-2">
-              {/* Profile photo */}
+              {/* Avatar */}
               <div className="space-y-2">
-                <span className="text-xs text-muted-foreground">Profilová fotka</span>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden">
-                    {profilePhoto ? (
-                      <>
-                        <img src={profilePhoto} alt="Profil" className="h-full w-full object-cover" />
-                        <button
-                          onClick={() => setProfilePhoto(null)}
-                          className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </>
-                    ) : (
-                      <Image className="h-6 w-6 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => profileInputRef.current?.click()}>
-                        <Upload className="h-3.5 w-3.5 mr-1" /> Nahrát
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => cameraProfileRef.current?.click()}>
-                        <Camera className="h-3.5 w-3.5 mr-1" /> Foto
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setShowAvatarPicker(true)}>
-                        <ImageIcon className="h-3.5 w-3.5 mr-1" /> Avatar
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setShowIllustratedAvatarPicker(true)}>
-                        <Sparkles className="h-3.5 w-3.5 mr-1" /> Ilustrovaný avatar
-                      </Button>
-                    </div>
-                    <input ref={profileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, "profile")} />
-                    <input ref={cameraProfileRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => handleFileUpload(e, "profile")} />
-                    <p className="text-[11px] text-muted-foreground">Max 5 MB, JPG/PNG</p>
-                  </div>
-                </div>
+                <span className="text-xs text-muted-foreground">Avatar</span>
+                <AvatarEditor
+                  name={fullName}
+                  value={{ style: avatarStyle, symbol: avatarSymbol, photo: profilePhoto }}
+                  onChange={next => { setAvatarStyle(next.style); setAvatarSymbol(next.symbol); setProfilePhoto(next.photo); }}
+                />
               </div>
 
               {/* Cover photo */}
@@ -563,39 +522,6 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
-
-          {/* Avatar picker dialog */}
-          <Dialog open={showAvatarPicker} onOpenChange={setShowAvatarPicker}>
-            <DialogContent className="max-w-sm">
-              <DialogHeader>
-                <DialogTitle>Vyberte avatar</DialogTitle>
-              </DialogHeader>
-              <div className="grid grid-cols-3 gap-3">
-                {defaultAvatars.map((avatar) => (
-                  <button
-                    key={avatar.label}
-                    onClick={() => { openCropForDefault(avatar.src, "profile"); setShowAvatarPicker(false); }}
-                    className="rounded-xl border-2 border-border p-2 hover:border-primary transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
-                  >
-                    <img src={avatar.src} alt={avatar.label} className="w-full aspect-square object-cover rounded-full" loading="lazy" />
-                    <p className="text-[10px] text-muted-foreground text-center mt-1">{avatar.label}</p>
-                  </button>
-                ))}
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Illustrated avatar picker dialog */}
-          <Dialog open={showIllustratedAvatarPicker} onOpenChange={setShowIllustratedAvatarPicker}>
-            <DialogContent className="max-w-sm">
-              <DialogHeader>
-                <DialogTitle>Vyberte ilustrovaný avatar</DialogTitle>
-              </DialogHeader>
-              <AvatarPicker
-                onSelect={(dataUrl) => { setProfilePhoto(dataUrl); setShowIllustratedAvatarPicker(false); }}
-              />
-            </DialogContent>
-          </Dialog>
 
           {/* Cover picker dialog */}
           <Dialog open={showCoverPicker} onOpenChange={setShowCoverPicker}>

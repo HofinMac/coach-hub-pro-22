@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { supersetLabels } from "@/lib/supersets";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ import type { ClientStatus } from "@/lib/domain";
 import {
   from,
   requireUserId,
-  initialsOf,
   type ProfileRow,
   type ClientIntakeRow,
   type CoachClientRecordRow,
@@ -72,7 +71,7 @@ async function loadClientDetail(clientId: string) {
   const [profileRes, intakeRes, recordRes, progressRes, plansRes, packagesRes] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, email, phone, profile_photo_url, role, assigned_coach_id, created_at")
+      .select("id, full_name, email, phone, profile_photo_url, avatar_style, avatar_symbol, role, assigned_coach_id, created_at")
       .eq("id", clientId)
       .maybeSingle(),
     from("client_intake").select("*").eq("client_id", clientId).maybeSingle(),
@@ -237,11 +236,7 @@ export default function ClientDetailPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
         <div className="flex items-center gap-4">
-          {client.profile_photo_url ? (
-            <img src={client.profile_photo_url} alt={client.full_name} className="h-12 w-12 rounded-full object-cover shrink-0" />
-          ) : (
-            <AvatarCircle initials={initialsOf(client.full_name)} size="lg" />
-          )}
+          <UserAvatar profile={client} size={56} />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">{client.full_name || client.email}</h1>

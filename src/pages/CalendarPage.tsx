@@ -1,7 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { layoutOverlaps } from "@/lib/calendar-layout";
 import { from } from "@/lib/db";
-import { AvatarCircle } from "@/components/AvatarCircle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
