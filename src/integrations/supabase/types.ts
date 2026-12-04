@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.4"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           rule_type: string
           threshold: number
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -67,6 +68,7 @@ export type Database = {
           promo_code: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           client_id: string
@@ -116,6 +118,7 @@ export type Database = {
           preferred_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           client_id: string
@@ -162,6 +165,7 @@ export type Database = {
           status: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           client_id?: string | null
@@ -200,6 +204,7 @@ export type Database = {
           total_credits: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           coach_id: string
@@ -240,6 +245,7 @@ export type Database = {
           status: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -283,6 +289,7 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           certificate_url: string
           coach_id: string
@@ -315,6 +322,7 @@ export type Database = {
           tags: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           coach_id: string
@@ -345,6 +353,7 @@ export type Database = {
           name: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           coach_id?: string
@@ -371,6 +380,7 @@ export type Database = {
           created_at: string
           gym_id: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
@@ -408,6 +418,7 @@ export type Database = {
           start_time: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           booked_count?: number
           capacity?: number
@@ -458,9 +469,10 @@ export type Database = {
           evaluated_at: string
           expires_at: string | null
           id: string
-          rule_results: Json
+          rule_results: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -468,7 +480,7 @@ export type Database = {
           evaluated_at?: string
           expires_at?: string | null
           id?: string
-          rule_results?: Json
+          rule_results?: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -478,7 +490,7 @@ export type Database = {
           evaluated_at?: string
           expires_at?: string | null
           id?: string
-          rule_results?: Json
+          rule_results?: NonNullable<Json>
           user_id?: string
         }
         Relationships: [
@@ -500,6 +512,7 @@ export type Database = {
           id: string
           rating: number
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           comment?: string
@@ -539,6 +552,7 @@ export type Database = {
           opening_hours: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -575,6 +589,7 @@ export type Database = {
           read_at: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           client_id: string
@@ -611,6 +626,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           body?: string
@@ -655,6 +671,7 @@ export type Database = {
           new_values: Json | null
           old_values: Json | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -689,6 +706,7 @@ export type Database = {
           name: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -722,6 +740,7 @@ export type Database = {
           paid_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_czk: number
           client_id: string
@@ -785,6 +804,7 @@ export type Database = {
           updated_at: string
           years_experience: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_coach_id?: string | null
           bg_preset?: string | null
@@ -854,6 +874,7 @@ export type Database = {
           notes: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           body_fat?: number | null
           client_id: string
@@ -895,6 +916,7 @@ export type Database = {
           valid_from: string | null
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -954,6 +976,7 @@ export type Database = {
           is_personal: boolean
           max_uses: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           assigned_to?: string | null
@@ -999,6 +1022,7 @@ export type Database = {
           user_agent: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1031,6 +1055,7 @@ export type Database = {
           source: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           id?: string
@@ -1078,6 +1103,7 @@ export type Database = {
           reward_value: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -1119,6 +1145,7 @@ export type Database = {
           slot_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1161,6 +1188,7 @@ export type Database = {
           status: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           booking_id?: string | null
           client_id?: string | null
@@ -1219,6 +1247,7 @@ export type Database = {
           share_type: string
           slot_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
@@ -1247,7 +1276,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
-          notification_settings: Json
+          notification_settings: NonNullable<Json>
           phone: string
           reminder_minutes: number
           slot_reminder_enabled: boolean
@@ -1255,12 +1284,13 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bg_preset?: string
           created_at?: string
           email?: string
           id?: string
-          notification_settings?: Json
+          notification_settings?: NonNullable<Json>
           phone?: string
           reminder_minutes?: number
           slot_reminder_enabled?: boolean
@@ -1273,7 +1303,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
-          notification_settings?: Json
+          notification_settings?: NonNullable<Json>
           phone?: string
           reminder_minutes?: number
           slot_reminder_enabled?: boolean
@@ -1294,6 +1324,7 @@ export type Database = {
           plan_id: string | null
           rpe: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1331,19 +1362,20 @@ export type Database = {
           completed_at: string | null
           created_at: string
           description: string
-          exercises: Json
+          exercises: NonNullable<Json>
           id: string
           status: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           coach_id: string
           completed_at?: string | null
           created_at?: string
           description?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           status?: string
           title: string
@@ -1355,7 +1387,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           description?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           status?: string
           title?: string
@@ -1417,7 +1449,10 @@ export type Database = {
         Args: { _client_id: string; _slot_ids: string[] }
         Returns: number
       }
-      enqueue_due_reminders: { Args: never; Returns: number }
+      enqueue_due_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       enqueue_notification: {
         Args: {
           _body: string
@@ -1439,7 +1474,7 @@ export type Database = {
       }
       get_invite_coach_name: { Args: { _token: string }; Returns: string }
       get_my_slot_invitations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           closed: boolean
           coach_name: string
@@ -1498,7 +1533,10 @@ export type Database = {
         Args: { _accept: boolean; _token: string }
         Returns: Json
       }
-      send_test_notification: { Args: never; Returns: undefined }
+      send_test_notification: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       withdraw_slot_invitation: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
