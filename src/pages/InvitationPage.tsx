@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/Logo";
 import { useParams, useSearchParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
 import { CalendarDays, Check, Loader2, X } from "lucide-react";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { rpc, type InvitationStatus } from "@/lib/db";
@@ -58,7 +58,7 @@ export default function InvitationPage() {
   return (
     <div className="min-h-screen bg-background flex items-start sm:items-center justify-center p-4 safe-top">
       <div className="w-full max-w-md space-y-6 py-8">
-        <img src={logoHorizontal} alt="Coach Hub" className="h-20 mx-auto" />
+        <Logo className="h-20 mx-auto" />
 
         {state === "loading" && (
           <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>

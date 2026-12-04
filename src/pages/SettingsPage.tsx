@@ -26,6 +26,7 @@ import cover1 from "@/assets/covers/vault-1.jpg";
 import cover2 from "@/assets/covers/vault-2.jpg";
 import cover3 from "@/assets/covers/vault-3.jpg";
 import cover4 from "@/assets/covers/vault-4.jpg";
+import { useAppTheme, type AppTheme } from "@/lib/theme";
 
 const defaultAvatars = [
   { src: avatarMale1, label: "Trenér 1" },
@@ -79,7 +80,6 @@ const notificationLabels: Record<keyof NotificationSettings, { label: string; de
   planChange: { label: "Změna plánu", desc: "Úpravy tréninkového plánu", icon: Dumbbell },
 };
 
-type ThemeMode = "light" | "dark" | "system";
 
 const backgroundPresets = [
   { name: "Žádné", value: "none", color: "" },
@@ -88,6 +88,34 @@ const backgroundPresets = [
   { name: "Zelený", value: "green", color: "from-emerald-50/40 to-teal-50/20 dark:from-emerald-950/15 dark:to-teal-950/10" },
   { name: "Fialový", value: "purple", color: "from-violet-50/40 to-purple-50/20 dark:from-violet-950/15 dark:to-purple-950/10" },
 ];
+
+/** Small fixed-colour preview of a look, so both are recognisable whichever one is active. */
+function ThemeSwatch({ theme }: { theme: AppTheme }) {
+  const studio = (
+    <span className="flex h-full w-full flex-col justify-between bg-[#F3F0E9] p-1.5">
+      <span className="h-2 w-6 rounded-full bg-[#0D6E66]" />
+      <span className="h-2.5 w-full rounded-full bg-[#13201D]" />
+      <span className="h-1.5 w-4 rounded-full bg-[#C9F04A]" />
+    </span>
+  );
+  const iron = (
+    <span className="flex h-full w-full flex-col justify-between bg-[#121314] p-1.5">
+      <span className="h-2 w-6 rounded-[2px] bg-[#FF6B1A]" />
+      <span className="h-2.5 w-full rounded-[2px] bg-[#2E3034]" />
+      <span className="h-1.5 w-full bg-[repeating-linear-gradient(-45deg,#FF6B1A_0_3px,#121314_3px_6px)]" />
+    </span>
+  );
+  return (
+    <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border">
+      {theme === "studio" ? studio : theme === "iron" ? iron : (
+        <>
+          <span className="w-1/2 overflow-hidden">{studio}</span>
+          <span className="w-1/2 overflow-hidden">{iron}</span>
+        </>
+      )}
+    </span>
+  );
+}
 
 export default function SettingsPage() {
   const navigate = useNavigate();
@@ -102,10 +130,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
 
   // Appearance
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const stored = localStorage.getItem("coach-hub-theme");
-    return (stored as ThemeMode) || "light";
-  });
+  const [theme, setTheme] = useAppTheme();
   const [bgPreset, setBgPreset] = useState("none");
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null);
@@ -167,19 +192,6 @@ export default function SettingsPage() {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else if (theme === "light") {
-      root.classList.remove("dark");
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      root.classList.toggle("dark", prefersDark);
-    }
-    localStorage.setItem("coach-hub-theme", theme);
-  }, [theme]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: "profile" | "cover") => {
     const file = e.target.files?.[0];
@@ -334,10 +346,10 @@ export default function SettingsPage() {
     });
   };
 
-  const themeOptions: { value: ThemeMode; label: string; icon: React.ElementType }[] = [
-    { value: "light", label: "Světlý", icon: Sun },
-    { value: "dark", label: "Tmavý", icon: Moon },
-    { value: "system", label: "Systém", icon: Monitor },
+  const themeOptions: { value: AppTheme; label: string; hint: string; icon: React.ElementType }[] = [
+    { value: "studio", label: "Studio", hint: "Světlý a elegantní", icon: Sun },
+    { value: "iron", label: "Iron", hint: "Tmavý industriál", icon: Moon },
+    { value: "auto", label: "Automaticky", hint: "Ve dne Studio, v noci Iron podle telefonu", icon: Monitor },
   ];
 
   if (loading) {
@@ -407,23 +419,31 @@ export default function SettingsPage() {
         <CardContent className="space-y-6">
           {/* Theme toggle */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Režim zobrazení</Label>
-            <div className="flex gap-2">
+            <Label className="text-sm font-medium">Styl aplikace</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {themeOptions.map((opt) => {
                 const Icon = opt.icon;
                 const isActive = theme === opt.value;
                 return (
                   <button
                     key={opt.value}
+                    type="button"
                     onClick={() => setTheme(opt.value)}
-                    className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all ${
+                    aria-pressed={isActive}
+                    className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-all ${
                       isActive
-                        ? "border-primary bg-primary/10 text-primary shadow-sm"
-                        : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
+                        ? "border-primary bg-primary/10 shadow-sm"
+                        : "border-border bg-card hover:bg-accent"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                    {opt.label}
+                    <ThemeSwatch theme={opt.value} />
+                    <span className="min-w-0">
+                      <span className={`flex items-center gap-1.5 text-sm font-semibold ${isActive ? "text-primary" : "text-foreground"}`}>
+                        <Icon className="h-3.5 w-3.5" />
+                        {opt.label}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">{opt.hint}</span>
+                    </span>
                   </button>
                 );
               })}

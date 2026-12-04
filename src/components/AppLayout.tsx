@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
-import logoIcon from "@/assets/logo-coachhub-icon.png";
+import { Logo } from "@/components/Logo";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, Dumbbell, Calendar, MessageSquare, CreditCard,
@@ -178,9 +177,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         <div className="flex h-24 items-center justify-between px-5 border-b border-border">
           {!collapsed ? (
-            <img src={logoHorizontal} alt="Coach Hub" className="h-20" />
+            <Logo className="h-20" />
           ) : (
-            <img src={logoIcon} alt="Coach Hub" className="h-14 w-14" />
+            <Logo variant="icon" className="h-14 w-14" />
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}

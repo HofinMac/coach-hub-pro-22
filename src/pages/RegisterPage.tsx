@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/Logo";
 import { publicAppUrl } from "@/lib/app-url";
-import logoHorizontal from "@/assets/logo-coachhub-horizontal.png";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,7 +88,7 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-subtle flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="text-center mb-12">
-          <Link to="/"><img src={logoHorizontal} alt="Coach Hub" className="h-24 mx-auto" /></Link>
+          <Link to="/"><Logo className="h-24 mx-auto" /></Link>
           <p className="text-sm text-muted-foreground mt-2">
             {stage === "role" && "Kdo se registruje?"}
             {stage === "client-blocked" && "Registrace klienta"}
