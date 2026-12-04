@@ -1,6 +1,3 @@
-project_id = "oqtxwelesrwmvvurzslj"
+project_id = "vgkydxpfpnajmdfazcnb"
 [functions.send-push]
-verify_jwt = false
-
-[functions.export-data]
 verify_jwt = false
