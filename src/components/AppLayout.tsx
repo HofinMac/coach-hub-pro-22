@@ -179,7 +179,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {!collapsed ? (
             <Logo className="h-20" />
           ) : (
-            <Logo variant="icon" className="h-14 w-14" />
+            <Logo variant="icon" className="h-11 w-11 rounded-md" />
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}

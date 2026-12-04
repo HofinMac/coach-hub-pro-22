@@ -14,8 +14,8 @@ export function Logo({ variant = "horizontal", className }: { variant?: keyof ty
   const [studio, iron] = SOURCES[variant];
   return (
     <>
-      <img src={studio} alt="Coach Hub" className={cn(className, "dark:hidden")} />
-      <img src={iron} alt="Coach Hub" className={cn(className, "hidden dark:block")} />
+      <img src={studio} alt="Coach Hub" className={cn("min-w-0 object-contain", className, "dark:hidden")} />
+      <img src={iron} alt="Coach Hub" className={cn("min-w-0 object-contain", className, "hidden dark:block")} />
     </>
   );
 }

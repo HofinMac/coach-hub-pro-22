@@ -170,7 +170,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
               <span className="text-sm font-medium text-muted-foreground">klient</span>
             </div>
           ) : (
-            <Logo variant="icon" className="h-14 w-14" />
+            <Logo variant="icon" className="h-11 w-11 rounded-md" />
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}
