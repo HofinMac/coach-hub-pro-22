@@ -24,6 +24,7 @@ import GymsPage from "@/pages/GymsPage";
 import NotFound from "@/pages/NotFound";
 import ClientDashboard from "@/pages/client/ClientDashboard";
 import ClientTrainingPage from "@/pages/client/ClientTrainingPage";
+import WorkoutSessionPage from "@/pages/client/WorkoutSessionPage";
 import ClientCalendarPage from "@/pages/client/ClientCalendarPage";
 import ClientProgressPage from "@/pages/client/ClientProgressPage";
 import ClientMessagesPage from "@/pages/client/ClientMessagesPage";
@@ -96,6 +97,7 @@ const App = () => (
           {/* Client pages */}
           <Route path="/klient" element={<ClientShell><ClientDashboard /></ClientShell>} />
           <Route path="/klient/treninky" element={<ClientShell><ClientTrainingPage /></ClientShell>} />
+          <Route path="/klient/treninky/:planId/start" element={<ClientShell><WorkoutSessionPage /></ClientShell>} />
           <Route path="/klient/kalendar" element={<ClientShell><ClientCalendarPage /></ClientShell>} />
           <Route path="/klient/casovac" element={<ClientShell><TimerPage /></ClientShell>} />
           <Route path="/klient/posilovny" element={<ClientShell><ClientGymsPage /></ClientShell>} />

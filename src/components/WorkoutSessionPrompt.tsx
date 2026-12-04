@@ -25,6 +25,8 @@ interface LogWorkoutDialogProps {
   defaultPlanId?: string | null;
   /** ISO timestamp of the workout; defaults to now. */
   performedAt?: string;
+  /** Prefilled length in minutes (e.g. measured by the live workout). */
+  defaultDuration?: number;
   title?: string;
   description?: string;
   cancelLabel?: string;
@@ -33,11 +35,11 @@ interface LogWorkoutDialogProps {
 
 /** Form for logging a finished workout into workout_logs. Mount with a fresh `key` per opening. */
 export function LogWorkoutDialog({
-  open, onOpenChange, plans, defaultPlanId = null, performedAt, title = "Dokončit trénink",
+  open, onOpenChange, plans, defaultPlanId = null, performedAt, defaultDuration, title = "Dokončit trénink",
   description = "Zapiš si, jak trénink proběhl. Trenér uvidí tvůj záznam.", cancelLabel = "Zrušit", onLogged,
 }: LogWorkoutDialogProps) {
   const [planId, setPlanId] = useState<string>(defaultPlanId ?? NO_PLAN);
-  const [duration, setDuration] = useState("");
+  const [duration, setDuration] = useState(defaultDuration ? String(defaultDuration) : "");
   const [rpe, setRpe] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
