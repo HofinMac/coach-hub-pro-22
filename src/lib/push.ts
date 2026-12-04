@@ -7,7 +7,7 @@ import { from, rpc } from "@/lib/db";
 
 /** Public half of the VAPID key pair; the private half is the VAPID_PRIVATE_KEY function secret. */
 export const VAPID_PUBLIC_KEY =
-  "BM9TQzsheHXVJm_VHlNqa6ojjaFUx_7eaotmkFm1uXkMqSNIQG-rT2UTPnuhFBNQCGG10dAJkPVTSjayGkoVt20";
+  "BOQ_OT4RwnFP9yAbu98pj-9mxS6maTklTNk2ra0UOYZPN2BCG7nuRgQhcMpGyAkGA_ve3qFWKLZAMNgyQb_1bQs";
 
 export type PushSupport =
   | "supported"
@@ -50,6 +50,22 @@ async function registration() {
   return navigator.serviceWorker.ready;
 }
 
+const sameKey = (a: ArrayBuffer | null | undefined, b: Uint8Array) =>
+  !!a && a.byteLength === b.length && new Uint8Array(a).every((v, i) => v === b[i]);
+
+/**
+ * This device's subscription for the current VAPID key. A subscription made with an
+ * older key (e.g. before the key rotation in November 2026) can't receive our pushes,
+ * so it is replaced.
+ */
+async function subscribeWithCurrentKey(reg: ServiceWorkerRegistration) {
+  const key = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+  const existing = await reg.pushManager.getSubscription();
+  if (existing && sameKey(existing.options.applicationServerKey, key)) return existing;
+  if (existing) await existing.unsubscribe();
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+}
+
 export async function getCurrentSubscription() {
   if (getPushSupport() !== "supported") return null;
   return (await registration()).pushManager.getSubscription();
@@ -71,14 +87,7 @@ export async function enablePush(userId: string): Promise<NotificationPermission
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission;
 
-  const reg = await registration();
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
-  }
+  const sub = await subscribeWithCurrentKey(await registration());
   await saveSubscription(sub);
   setOptIn(userId, true);
   return permission;
@@ -108,16 +117,12 @@ export async function detachPushBeforeSignOut() {
 
 /**
  * Keeps the server copy in sync for a user who opted in on this device: re-registers
- * this device for the signed-in user, re-subscribing if the browser dropped or rotated it.
+ * this device for the signed-in user, re-subscribing if the browser dropped it or the key changed.
  */
 export async function syncPushSubscription(userId: string) {
   try {
     if (getPushSupport() !== "supported" || Notification.permission !== "granted" || !hasOptIn(userId)) return;
-    const reg = await registration();
-    const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
+    const sub = await subscribeWithCurrentKey(await registration());
     await saveSubscription(sub);
   } catch (err) {
     console.warn("Push sync failed", err);

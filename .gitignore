@@ -25,3 +25,6 @@ dist-ssr
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Supabase CLI link state
+supabase/.temp/
