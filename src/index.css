@@ -172,6 +172,11 @@
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
+  /* Landscape tablets/phones with a notch or rounded corners */
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
 }
 
 /* Fix mobile keyboard covering forms */
