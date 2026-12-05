@@ -9,7 +9,7 @@ export default function InstallPage() {
   const { canInstall, isInstalled, isIOS, promptInstall } = usePwaInstall();
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="w-full max-w-md text-center">
         <div className="mb-10">
           <img src={logoSquare} alt="Coach Hub" className="h-24 w-24 rounded-2xl mx-auto mb-6" />

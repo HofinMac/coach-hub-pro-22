@@ -59,7 +59,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   if (isMobile) {
     return (
-      <div className="flex flex-col h-screen bg-background safe-top">
+      <div className="flex flex-col h-screen bg-background safe-top safe-x">
         <main className={cn("flex-1 overflow-y-auto", navPadding)}>
           {children}
         </main>
@@ -91,7 +91,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   // Desktop sidebar
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden bg-background safe-top safe-x">
       <aside
         className={cn(
           "flex flex-col border-r border-border bg-subtle transition-all duration-200",
