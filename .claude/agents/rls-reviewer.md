@@ -1,6 +1,6 @@
 ---
 name: rls-reviewer
-description: Security reviewer for Coach Hub database changes. Use proactively on any new or changed file in supabase/migrations/ (and on edge functions using the service role) before it is handed to Lovable. Finds RLS holes, privilege escalation and data leaks between coaches/clients.
+description: Security reviewer for Coach Hub database changes. Use proactively on any new or changed file in supabase/migrations/ (and on edge functions using the service role) before it is applied to production. Finds RLS holes, privilege escalation and data leaks between coaches/clients.
 tools: Read, Grep, Glob, Bash
 ---
 

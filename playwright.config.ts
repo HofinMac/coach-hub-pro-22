@@ -1,10 +1,8 @@
-import { createLovableConfig } from "lovable-agent-playwright-config/config";
+import { defineConfig, devices } from "@playwright/test";
 
-export default createLovableConfig({
-  // Add your custom playwright configuration overrides here
-  // Example:
-  // timeout: 60000,
-  // use: {
-  //   baseURL: 'http://localhost:3000',
-  // },
+// E2E against the app on made-up data (dev/mock), so no real account is needed.
+export default defineConfig({
+  testDir: "e2e",
+  use: { baseURL: "http://localhost:8090", ...devices["iPhone 13"], browserName: "chromium", channel: "chrome" },
+  webServer: { command: "npm run dev:mock", url: "http://localhost:8090", reuseExistingServer: true },
 });

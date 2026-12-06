@@ -4,7 +4,7 @@ Platforma pro osobní trenéry: správa klientů, tréninkové plány, rezervace
 
 - Produkce: https://coach-hub-pro-22.vercel.app
 - Stack: Vite + React + TypeScript, shadcn-ui + Tailwind, TanStack Query, Supabase (Postgres, Auth, Storage, Edge Functions), PWA
-- Projekt je synchronizovaný s [Lovable](https://lovable.dev) — commity do `main` se propisují tam a naopak.
+- Databáze, přihlašování, soubory a funkce: vlastní projekt Supabase `vgkydxpfpnajmdfazcnb` (od 4. 12. 2026, dříve Lovable Cloud).
 
 ## Lokální vývoj
 
@@ -18,13 +18,13 @@ npm run dev            # http://localhost:8080
 | --- | --- |
 | `npm run build` | produkční build |
 | `npm run lint` | ESLint |
-| `npm run test` | Vitest |
+| `npm run test` | Vitest (unit + RLS testy databáze) |
+| `npm run dev:mock` | aplikace na vymyšlených datech, bez přihlášení |
+| `npx playwright test` | E2E kontrola hlavních obrazovek |
 
 ## Databáze
 
-Migrace jsou v `supabase/migrations/`. Databáze běží v Lovable Cloud, takže nové migrace spouští Lovable (v chatu projektu požádat o aplikaci čekající migrace). Po aplikaci Lovable přegeneruje `src/integrations/supabase/types.ts`.
-
-Tabulky, které zatím v generovaných typech nejsou, se volají přes helper `from()` v `src/lib/db.ts`.
+Migrace jsou v `supabase/migrations/` a nasazují se Supabase CLI (`npx supabase db push --remote`), vždy až po testech a se souhlasem vlastníka. Po změně schématu se přegenerují typy `src/integrations/supabase/types.ts` (`npx supabase gen types …`). Postup popisuje skill `/db-deploy` v `.claude/skills/`.
 
 ## Struktura
 
