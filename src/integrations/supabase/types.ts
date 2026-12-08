@@ -456,6 +456,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "coach_slots_offline_client_id_fkey"
+            columns: ["offline_client_id"]
+            isOneToOne: false
+            referencedRelation: "offline_clients"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "coach_slots_recurrence_parent_id_fkey"
             columns: ["recurrence_parent_id"]
             isOneToOne: false
@@ -659,6 +666,46 @@ export type Database = {
           title?: string
           url?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      offline_clients: {
+        Row: {
+          archived: boolean
+          channel: string
+          coach_id: string
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          note: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          channel?: string
+          coach_id?: string
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          note?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived?: boolean
+          channel?: string
+          coach_id?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          note?: string
+          phone?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1184,6 +1231,73 @@ export type Database = {
           },
         ]
       }
+      slot_confirmations: {
+        Row: {
+          client_message: string
+          coach_id: string
+          created_at: string
+          id: string
+          offline_client_id: string | null
+          reminder_count: number
+          reminder_sent_at: string | null
+          responded_at: string | null
+          send_count: number
+          send_error: string | null
+          sent_at: string | null
+          slot_id: string
+          status: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_message?: string
+          coach_id: string
+          created_at?: string
+          id?: string
+          offline_client_id?: string | null
+          reminder_count?: number
+          reminder_sent_at?: string | null
+          responded_at?: string | null
+          send_count?: number
+          send_error?: string | null
+          sent_at?: string | null
+          slot_id: string
+          status?: string
+          token?: string
+        }
+        Update: {
+          client_message?: string
+          coach_id?: string
+          created_at?: string
+          id?: string
+          offline_client_id?: string | null
+          reminder_count?: number
+          reminder_sent_at?: string | null
+          responded_at?: string | null
+          send_count?: number
+          send_error?: string | null
+          sent_at?: string | null
+          slot_id?: string
+          status?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "slot_confirmations_offline_client_id_fkey"
+            columns: ["offline_client_id"]
+            isOneToOne: false
+            referencedRelation: "offline_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "slot_confirmations_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: true
+            referencedRelation: "coach_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       slot_invitations: {
         Row: {
           booking_id: string | null
@@ -1433,6 +1547,30 @@ export type Database = {
         Args: { _booking_id: string }
         Returns: undefined
       }
+      claim_confirmation_sends: {
+        Args: { _coach_id: string; _slot_ids: string[] }
+        Returns: {
+          email: string
+          end_time: string
+          id: string
+          start_time: string
+          token: string
+        }[]
+      }
+      claim_due_confirmation_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          client_name: string
+          coach_name: string
+          coach_phone: string
+          email: string
+          end_time: string
+          slot_type: string
+          start_time: string
+          status: string
+          token: string
+        }[]
+      }
       claim_notification_events: {
         Args: { _limit?: number }
         Returns: {
@@ -1500,6 +1638,7 @@ export type Database = {
           token: string
         }[]
       }
+      get_slot_confirmation: { Args: { _token: string }; Returns: Json }
       get_slot_invitation: { Args: { _token: string }; Returns: Json }
       get_user_role: { Args: { _user_id: string }; Returns: string }
       invite_to_slot: {
@@ -1532,6 +1671,10 @@ export type Database = {
         Args: { _client_id: string; _coach_id: string }
         Returns: undefined
       }
+      mark_slot_confirmation_shared: {
+        Args: { _slot_id: string }
+        Returns: undefined
+      }
       register_push_subscription: {
         Args: {
           _auth: string
@@ -1540,6 +1683,35 @@ export type Database = {
           _user_agent?: string
         }
         Returns: undefined
+      }
+      request_slot_confirmation: {
+        Args: { _offline_client_id: string; _slot_id: string }
+        Returns: {
+          client_message: string
+          coach_id: string
+          created_at: string
+          id: string
+          offline_client_id: string | null
+          reminder_count: number
+          reminder_sent_at: string | null
+          responded_at: string | null
+          send_count: number
+          send_error: string | null
+          sent_at: string | null
+          slot_id: string
+          status: string
+          token: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "slot_confirmations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      respond_to_slot_confirmation: {
+        Args: { _accept: boolean; _message?: string; _token: string }
+        Returns: Json
       }
       respond_to_slot_invitation: {
         Args: { _accept: boolean; _token: string }
