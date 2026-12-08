@@ -3,6 +3,7 @@ import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { publicAppUrl } from "@/lib/app-url";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
+import { OfflineClientsSection } from "@/components/offline/OfflineClientsSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -167,7 +168,7 @@ export default function ClientsPage() {
       </div>
 
       {invites.length > 0 && (
-        <div className="rounded-xl bg-card shadow-card overflow-hidden mb-4">
+        <div className="rounded-lg bg-card shadow-card overflow-hidden dark:border dark:border-border mb-4">
           <div className="px-4 py-3 border-b border-border bg-subtle">
             <p className="text-xs font-semibold text-muted-foreground uppercase">Čekající pozvánky ({invites.length})</p>
           </div>
@@ -211,7 +212,7 @@ export default function ClientsPage() {
         </div>
       )}
 
-      <div className="rounded-xl bg-card shadow-card overflow-hidden">
+      <div className="rounded-lg bg-card shadow-card overflow-hidden dark:border dark:border-border">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border bg-subtle">
@@ -247,6 +248,8 @@ export default function ClientsPage() {
           <p className="p-8 text-center text-sm text-muted-foreground">Načítám...</p>
         )}
       </div>
+
+      <OfflineClientsSection search={search} />
 
       {/* Add Client Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>

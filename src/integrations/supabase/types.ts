@@ -411,6 +411,7 @@ export type Database = {
           id: string
           manual_client_name: string | null
           notes: string | null
+          offline_client_id: string | null
           recurrence_parent_id: string | null
           recurrence_rule: Json | null
           reminder_sent_at: string | null
@@ -428,6 +429,7 @@ export type Database = {
           id?: string
           manual_client_name?: string | null
           notes?: string | null
+          offline_client_id?: string | null
           recurrence_parent_id?: string | null
           recurrence_rule?: Json | null
           reminder_sent_at?: string | null
@@ -444,6 +446,7 @@ export type Database = {
           id?: string
           manual_client_name?: string | null
           notes?: string | null
+          offline_client_id?: string | null
           recurrence_parent_id?: string | null
           recurrence_rule?: Json | null
           reminder_sent_at?: string | null
@@ -785,6 +788,7 @@ export type Database = {
           brand_name: string | null
           certifications: string[] | null
           city: string | null
+          client_reminder_minutes: number
           cover_photo_url: string | null
           created_at: string
           email: string | null
@@ -816,6 +820,7 @@ export type Database = {
           brand_name?: string | null
           certifications?: string[] | null
           city?: string | null
+          client_reminder_minutes?: number
           cover_photo_url?: string | null
           created_at?: string
           email?: string | null
@@ -846,6 +851,7 @@ export type Database = {
           brand_name?: string | null
           certifications?: string[] | null
           city?: string | null
+          client_reminder_minutes?: number
           cover_photo_url?: string | null
           created_at?: string
           email?: string | null

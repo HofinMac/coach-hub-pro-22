@@ -15,6 +15,14 @@ vi.mock("@/lib/db", () => ({
   rpc: (fn: string, args?: unknown) => rpc(fn, args),
 }));
 
+const requestConfirmation = vi.fn();
+vi.mock("@/lib/offline-clients", () => ({
+  CHANNEL_LABELS: { email: "E-mail", whatsapp: "WhatsApp", sms: "SMS" },
+  fetchOfflineClients: async () => [],
+  requestConfirmation: (...a: unknown[]) => requestConfirmation(...a),
+  emailConfirmations: vi.fn(),
+}));
+
 import CreateSlotDialog from "@/components/CreateSlotDialog";
 
 beforeEach(() => { insert.mockClear(); rpc.mockClear(); });
@@ -33,13 +41,15 @@ describe("CreateSlotDialog", () => {
   it("creates an occupied slot for a client outside the app", async () => {
     render(<CreateSlotDialog open onOpenChange={() => {}} defaultDate="2026-11-02" />);
     fireEvent.click(screen.getByRole("radio", { name: "Mimo aplikaci" }));
-    fireEvent.change(screen.getByPlaceholderText(/Jméno klienta/), { target: { value: "  Pavel Novák " } });
+    fireEvent.change(await screen.findByPlaceholderText(/Jméno klienta/), { target: { value: "  Pavel Novák " } });
     fireEvent.click(screen.getByRole("button", { name: "Vytvořit termín" }));
 
     await waitFor(() => expect(insert).toHaveBeenCalledTimes(1));
     expect(rowsOf()).toHaveLength(1);
     expect(rowsOf()[0]).toMatchObject({ coach_id: "coach-1", status: "booked", manual_client_name: "Pavel Novák" });
+    expect(rowsOf()[0]).not.toHaveProperty("offline_client_id");
     expect(rpc).not.toHaveBeenCalled();
+    expect(requestConfirmation).not.toHaveBeenCalled();
   });
 
   it("requires the client's name when occupied outside the app", async () => {

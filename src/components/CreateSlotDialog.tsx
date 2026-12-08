@@ -14,6 +14,16 @@ import { cn, shiftEndTime } from "@/lib/utils";
 import { fetchCoachClients, requireUserId, rpc, type ProfileRow } from "@/lib/db";
 import { InvitePicker } from "@/components/InvitePicker";
 import { emptyInviteSelection, inviteCount, inviteErrorText, inviteToSlot, parseEmails, type InviteSelection } from "@/lib/invitations";
+import { Checkbox } from "@/components/ui/checkbox";
+import { UserPlus } from "lucide-react";
+import { OfflineClientDialog } from "@/components/offline/OfflineClientDialog";
+import { ConfirmationShare } from "@/components/offline/ConfirmationShare";
+import {
+  CHANNEL_LABELS, emailConfirmations, fetchOfflineClients, requestConfirmation, type OfflineClient,
+} from "@/lib/offline-clients";
+
+/** "Mimo aplikaci" without a saved contact: just a name in the calendar. */
+const NAME_ONLY = "__name__";
 
 interface CreateSlotDialogProps {
   open: boolean;
@@ -63,11 +73,25 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
   const [manualClientName, setManualClientName] = useState("");
   const [appClientId, setAppClientId] = useState("");
   const [clients, setClients] = useState<ProfileRow[]>([]);
+  const [offlineClients, setOfflineClients] = useState<OfflineClient[]>([]);
+  const [offlineClientId, setOfflineClientId] = useState("");
+  const [sendConfirmation, setSendConfirmation] = useState(true);
+  const [newContactKey, setNewContactKey] = useState<number | null>(null);
+  // After saving for a WhatsApp/SMS contact: the coach sends the link from their phone.
+  const [share, setShare] = useState<{ client: OfflineClient; slotId: string; token: string; start: Date; count: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
     requireUserId().then(fetchCoachClients).then(setClients).catch(() => setClients([]));
+    fetchOfflineClients()
+      .then(list => {
+        setOfflineClients(list);
+        // No saved contacts yet: start with a plain name, as before.
+        if (list.length === 0) setOfflineClientId(id => id || NAME_ONLY);
+      })
+      .catch(() => { setOfflineClients([]); setOfflineClientId(id => id || NAME_ONLY); });
   }, [open]);
+  const offlineClient = offlineClients.find(c => c.id === offlineClientId) ?? null;
   const [invites, setInvites] = useState<InviteSelection>(emptyInviteSelection);
   const [recurrence, setRecurrence] = useState("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
@@ -101,7 +125,11 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
       toast.error("Vyberte klienta.");
       return;
     }
-    if (occupied && !manualClientName.trim()) {
+    if (occupied && !offlineClient && offlineClientId !== NAME_ONLY) {
+      toast.error("Vyberte klienta, nebo zvolte „Zapsat jen jméno“.");
+      return;
+    }
+    if (occupied && offlineClientId === NAME_ONLY && !manualClientName.trim()) {
       toast.error("Doplňte, kdo termín obsadil.");
       return;
     }
@@ -121,9 +149,12 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
         recurrence_rule: any;
         status?: string;
         manual_client_name?: string;
+        offline_client_id?: string;
       }> = [];
       // Occupied by a client outside the app: hidden from app clients, shows the name in the calendar.
-      const occupancy = occupied ? { status: "booked", manual_client_name: manualClientName.trim() } : {};
+      const occupancy = !occupied ? {}
+        : offlineClient ? { status: "booked", manual_client_name: offlineClient.full_name, offline_client_id: offlineClient.id }
+        : { status: "booked", manual_client_name: manualClientName.trim() };
 
       const cap = slotType === "group" ? parseInt(capacity) || 1 : 1;
       const recRule = recurrence !== "none" ? { frequency: recurrence, endDate: recurrenceEndDate || null } : null;
@@ -186,6 +217,27 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
           toast.error(inviteErrorText(err));
         }
       }
+      if (offlineClient && sendConfirmation && slotType !== "group" && createdIds.length > 0) {
+        try {
+          const confirmations = [];
+          for (const id of createdIds) confirmations.push(await requestConfirmation(id, offlineClient.id));
+          if (offlineClient.channel === "email" && offlineClient.email) {
+            const r = await emailConfirmations(createdIds);
+            if (r.failed > 0) toast.warning("Termín uložen, e-mail s potvrzením se nepodařilo odeslat. Zkuste to z detailu termínu.");
+            else toast.success(`Žádost o potvrzení odeslána na ${offlineClient.email}`);
+          } else {
+            setShare({
+              client: offlineClient, slotId: createdIds[0], token: confirmations[0].token,
+              start: new Date(slots[0].start_time), count: createdIds.length,
+            });
+            onCreated?.();
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+          toast.error("Termín uložen, ale žádost o potvrzení se nepodařilo vytvořit.");
+        }
+      }
       setInvites(emptyInviteSelection);
       setWho("free");
       setManualClientName("");
@@ -204,8 +256,20 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{who === "free" ? "Nový volný termín" : "Nový termín"}</DialogTitle>
+          <DialogTitle>{share ? "Pošlete klientovi potvrzení" : who === "free" ? "Nový volný termín" : "Nový termín"}</DialogTitle>
         </DialogHeader>
+        {share ? (
+          <div className="space-y-3 py-2">
+            <p className="text-sm text-muted-foreground">
+              Termín je uložený{share.count > 1 ? ` (${share.count}×)` : ""}. Otevřete zprávu pro <strong className="text-foreground">{share.client.full_name}</strong> a odešlete ji.
+              {share.count > 1 && " Odkaz je na první termín, ostatní potvrdíte z jejich detailu."}
+            </p>
+            <ConfirmationShare client={share.client} slotId={share.slotId} token={share.token} start={share.start} />
+            <DialogFooter>
+              <Button onClick={() => { setShare(null); onOpenChange(false); }}>Hotovo</Button>
+            </DialogFooter>
+          </div>
+        ) : (<>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label>Datum</Label>
@@ -259,6 +323,20 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
               )
             )}
             {occupied && (
+              <div className="flex gap-2">
+                <Select value={offlineClientId} onValueChange={setOfflineClientId}>
+                  <SelectTrigger aria-label="Klient bez aplikace" className="flex-1"><SelectValue placeholder="Vyberte klienta" /></SelectTrigger>
+                  <SelectContent>
+                    {offlineClients.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
+                    <SelectItem value={NAME_ONLY}>Zapsat jen jméno (bez potvrzení)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button type="button" variant="outline" size="icon" aria-label="Nový klient bez aplikace" onClick={() => setNewContactKey(k => (k ?? 0) + 1)}>
+                  <UserPlus className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+            {occupied && offlineClientId === NAME_ONLY && (
               <Input
                 value={manualClientName}
                 onChange={e => setManualClientName(e.target.value)}
@@ -266,6 +344,19 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
                 maxLength={120}
                 autoFocus
               />
+            )}
+            {occupied && offlineClient && slotType !== "group" && (
+              <label className="flex items-start gap-2 text-sm">
+                <Checkbox checked={sendConfirmation} onCheckedChange={v => setSendConfirmation(v === true)} className="mt-0.5" />
+                <span>
+                  Poslat žádost o potvrzení
+                  <span className="block text-xs text-muted-foreground">
+                    {offlineClient.channel === "email"
+                      ? offlineClient.email ? `E-mailem na ${offlineClient.email}` : "Klient nemá e-mail, upravte ho v Klientech."
+                      : `Po uložení otevřeme ${CHANNEL_LABELS[offlineClient.channel]} s připravenou zprávou.`}
+                  </span>
+                </span>
+              </label>
             )}
             {occupied && (
               <p className="text-xs text-muted-foreground">Termín se klientům v aplikaci nenabídne, v kalendáři uvidíte jméno.</p>
@@ -332,6 +423,15 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
             {saving ? "Ukládám..." : "Vytvořit termín"}
           </Button>
         </DialogFooter>
+        </>)}
+        {newContactKey !== null && (
+          <OfflineClientDialog
+            key={newContactKey}
+            open
+            onOpenChange={o => !o && setNewContactKey(null)}
+            onSaved={c => { setOfflineClients(list => [...list, c].sort((a, b) => a.full_name.localeCompare(b.full_name, "cs"))); setOfflineClientId(c.id); }}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
