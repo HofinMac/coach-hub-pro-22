@@ -20,20 +20,18 @@ deny() {
 }
 
 case "$rel" in
-  src/integrations/*)
-    deny "$rel je generovaný Lovable (Supabase klient, typy, auth). Neupravuj ho ručně — typy přegeneruje Lovable po migraci; pro nové tabulky použij from()/rpc() v src/lib/db.ts." ;;
-  drizzle/*)
-    deny "$rel spravuje Lovable (kopie spuštěných migrací). Nové změny DB patří do nové migrace v supabase/migrations/." ;;
+  src/integrations/supabase/types.ts)
+    deny "$rel se generuje z databáze. Po migraci ho přegeneruj: npx supabase gen types typescript --project-id vgkydxpfpnajmdfazcnb --schema public > $rel" ;;
   .env|.env.*)
     [ "$rel" = ".env.example" ] || deny "$rel obsahuje konfiguraci prostředí; neměň ji bez výslovného pokynu uživatele." ;;
   *.local|vapid-keys*)
     deny "$rel může obsahovat tajné klíče; nečti ani neupravuj ho." ;;
   supabase/migrations/*.sql)
-    # A migration that is already on origin/main has (most likely) been applied by
-    # Lovable; editing it would never reach the database. New/unpushed ones are fine.
+    # A migration that is already on origin/main has been applied to production;
+    # editing it would never reach the database. New/unpushed ones are fine.
     git -C "$root" fetch -q origin main 2>/dev/null || true
     if git -C "$root" cat-file -e "origin/main:$rel" 2>/dev/null; then
-      deny "$rel už je na origin/main, takže ji Lovable nejspíš spustil. Změna by se do databáze nedostala — vytvoř novou migraci s novějším časovým razítkem."
+      deny "$rel už je na origin/main, takže už běží v produkční databázi. Změna by se tam nedostala — vytvoř novou migraci s novějším časovým razítkem."
     fi ;;
 esac
 exit 0

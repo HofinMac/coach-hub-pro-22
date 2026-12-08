@@ -1,6 +1,10 @@
 # Přesun z Lovable Cloud do vlastního Supabase
 
-Stav k 31. 10. 2026. Cíl: databáze, přihlašování, soubory a funkce na serveru poběží ve vlastním projektu Supabase. Migrace a nasazení pak zvládneme bez Lovable a bez jeho kreditů.
+> **Hotovo 4. 12. 2026.** Produkce běží na projektu `vgkydxpfpnajmdfazcnb` (organizace Coach Hub, tarif Pro, region eu-west-1). Data přenesena závěrečným exportem (13 účtů s hesly, 182 řádků, 10 souborů), Lovable odpojen od GitHubu, exportní funkce smazána. Nový pár klíčů VAPID (zařízení se starým klíčem se přepojí sama). Úklid zbytků Lovable v kódu 6. 12. 2026.
+>
+> Zbývá: přihlášení přes Google (OAuth klient v Google Cloud Console, pak `VITE_GOOGLE_LOGIN=true`), po ~2 týdnech bez potíží smazat starý projekt v Lovable Cloud, později druhý projekt pro vývoj (dev/prod).
+
+Původní plán (stav k 31. 10. 2026): Cíl: databáze, přihlašování, soubory a funkce na serveru poběží ve vlastním projektu Supabase. Migrace a nasazení pak zvládneme bez Lovable a bez jeho kreditů.
 
 ## Shrnutí
 

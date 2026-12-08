@@ -1,6 +1,6 @@
 name: CI
 
-# Runs on every push (including Lovable's commits to main) and on pull requests:
+# Runs on every push and on pull requests:
 # typecheck, unit + database (RLS / notification) tests, production build.
 on:
   push:
@@ -24,17 +24,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # `npm install` rather than `npm ci`: Lovable sometimes adds dependencies
-      # without updating package-lock.json.
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.app.json
       - name: Tests (unit + database policies)
         run: npm test
       - name: Build
         run: npm run build
-      # Lovable's commits trigger runs as its bot, so GitHub would not notify the
-      # owner about a failure — open (or comment on) an issue instead.
+      # Open (or comment on) an issue so a broken main is visible even when
+      # nobody watches the Actions tab.
       - name: Report failure on main
         if: failure() && github.ref == 'refs/heads/main'
         env:
