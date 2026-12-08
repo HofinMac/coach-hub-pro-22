@@ -25,6 +25,7 @@ import NotFound from "@/pages/NotFound";
 import ClientDashboard from "@/pages/client/ClientDashboard";
 import ClientTrainingPage from "@/pages/client/ClientTrainingPage";
 import WorkoutSessionPage from "@/pages/client/WorkoutSessionPage";
+import ConfirmationPage from "@/pages/ConfirmationPage";
 import ClientCalendarPage from "@/pages/client/ClientCalendarPage";
 import ClientProgressPage from "@/pages/client/ClientProgressPage";
 import ClientMessagesPage from "@/pages/client/ClientMessagesPage";
@@ -71,6 +72,7 @@ const App = () => (
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/pozvanka/:token" element={<InvitationPage />} />
+          <Route path="/potvrzeni/:token" element={<ConfirmationPage />} />
 
           {/* Onboarding */}
           <Route path="/onboarding/trener" element={<CoachOnboarding />} />

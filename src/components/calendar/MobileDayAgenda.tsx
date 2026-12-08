@@ -13,6 +13,8 @@ export interface AgendaSlot {
   booked_count: number;
   manual_client_name?: string | null;
   bookings: { status: string }[];
+  /** Answer of a client without the app, if a confirmation was asked. */
+  confirmation_status?: "pending" | "confirmed" | "declined" | null;
 }
 
 const typeLabels: Record<string, string> = { individual: "Individuální", online: "Online", group: "Skupinová" };
@@ -131,7 +133,10 @@ export function MobileDayAgenda({ date, onDateChange, slots, peopleOf, onSelect,
                     kind === "booked" && "bg-card dark:border-l-primary",
                     kind === "group" && "bg-[#13201D] text-white dark:border-l-highlight dark:bg-[repeating-linear-gradient(-45deg,#26241e_0_8px,#22211c_8px_16px)]",
                     kind === "free" && "border-2 border-dashed border-border bg-transparent dark:border-l-4",
-                    kind === "manual" && "bg-secondary dark:border-l-muted-foreground",
+                    kind === "manual" && !s.confirmation_status && "bg-secondary dark:border-l-muted-foreground",
+                    kind === "manual" && s.confirmation_status === "pending" && "border-2 border-dashed border-muted-foreground/40 bg-secondary/60 dark:border-l-4 dark:border-l-muted-foreground",
+                    kind === "manual" && s.confirmation_status === "confirmed" && "bg-success/15 dark:bg-card dark:border-l-success",
+                    kind === "manual" && s.confirmation_status === "declined" && "bg-destructive/10 dark:bg-card dark:border-l-destructive",
                     kind === "done" && "bg-card opacity-60 dark:border-l-success",
                   )}
                 >
@@ -143,7 +148,11 @@ export function MobileDayAgenda({ date, onDateChange, slots, peopleOf, onSelect,
                   </span>
                   <span className={cn("mt-0.5 block text-xs", kind === "group" ? "text-white/70" : "text-muted-foreground")}>
                     {kind === "free" ? "Klepněte a obsaďte klientem"
-                      : kind === "manual" ? "Mimo aplikaci · zapsáno ručně"
+                      : kind === "manual" ? (
+                        s.confirmation_status === "pending" ? "Bez aplikace · čeká na potvrzení"
+                          : s.confirmation_status === "confirmed" ? "Bez aplikace · potvrzeno ✓"
+                          : s.confirmation_status === "declined" ? "Nemůže přijít ✕"
+                          : "Mimo aplikaci · zapsáno ručně")
                       : kind === "done" ? "Odučeno"
                       : `${typeLabels[s.slot_type] ?? s.slot_type} · ${format(start, "H:mm")}–${format(end, "H:mm")}`}
                   </span>
