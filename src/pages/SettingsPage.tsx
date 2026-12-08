@@ -112,6 +112,7 @@ export default function SettingsPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [reminderMinutes, setReminderMinutes] = useState("60");
+  const [clientReminderMinutes, setClientReminderMinutes] = useState("120");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -138,7 +139,7 @@ export default function SettingsPage() {
       // Load email from profile as fallback
       const { data: profile } = await supabase
         .from("profiles")
-        .select("full_name, email, phone, bg_preset, profile_photo_url, cover_photo_url, avatar_style, avatar_symbol")
+        .select("full_name, email, phone, bg_preset, profile_photo_url, cover_photo_url, avatar_style, avatar_symbol, client_reminder_minutes")
         .eq("id", user.id)
         .single();
 
@@ -167,6 +168,8 @@ export default function SettingsPage() {
 
       if (profile?.profile_photo_url) setProfilePhoto(profile.profile_photo_url);
       setFullName(profile?.full_name ?? "");
+      const crm = (profile as { client_reminder_minutes?: number } | null)?.client_reminder_minutes;
+      if (crm !== undefined && crm !== null) setClientReminderMinutes(String(crm));
       if (profile?.avatar_style === "crest") setAvatarStyle("crest");
       if (isAvatarSymbol(profile?.avatar_symbol)) setAvatarSymbol(profile.avatar_symbol);
       if (profile?.cover_photo_url) setCoverPhoto(profile.cover_photo_url);
@@ -303,6 +306,7 @@ export default function SettingsPage() {
           cover_photo_url: coverPhotoUrl || "",
           avatar_style: avatarStyle,
           avatar_symbol: avatarSymbol,
+          ...(isClient ? {} : { client_reminder_minutes: parseInt(clientReminderMinutes) || 0 }),
         })
         .eq("id", user.id);
 
@@ -589,6 +593,29 @@ export default function SettingsPage() {
             </Label>
             <Input id="reminder" type="number" value={reminderMinutes} onChange={(e) => setReminderMinutes(e.target.value)} className="w-32" min="5" max="1440" />
           </div>
+          {!isClient && (
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                Připomínka klientům bez aplikace
+              </Label>
+              <Select value={clientReminderMinutes} onValueChange={setClientReminderMinutes}>
+                <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0">Neposílat</SelectItem>
+                  <SelectItem value="60">1 hodinu předem</SelectItem>
+                  <SelectItem value="120">2 hodiny předem</SelectItem>
+                  <SelectItem value="180">3 hodiny předem</SelectItem>
+                  <SelectItem value="360">6 hodin předem</SelectItem>
+                  <SelectItem value="720">12 hodin předem</SelectItem>
+                  <SelectItem value="1440">Den předem</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Přijde e-mailem klientům, kteří mají nastavený e-mail. Váš telefon výše se jim ukáže pro zavolání nebo WhatsApp.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
 

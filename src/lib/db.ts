@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { PlanExercise, PlanStatus, ClientStatus, ExerciseCategory } from "@/lib/domain";
 
 type UntypedTable =
+  | "offline_clients"
+  | "slot_confirmations"
   | "client_intake"
   | "coach_client_records"
   | "workout_plans"

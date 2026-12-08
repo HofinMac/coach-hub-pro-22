@@ -1,3 +1,6 @@
 project_id = "vgkydxpfpnajmdfazcnb"
 [functions.send-push]
 verify_jwt = false
+
+[functions.send-slot-confirmations]
+verify_jwt = false

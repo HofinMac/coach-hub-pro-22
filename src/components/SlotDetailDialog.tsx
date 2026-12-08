@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { SlotInvitations } from "@/components/SlotInvitations";
+import { SlotConfirmationPanel } from "@/components/offline/SlotConfirmationPanel";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchCoachClients, requireUserId, rpc, type ProfileRow } from "@/lib/db";
 import { Check, X, Clock, CalendarX, CalendarClock, UserX, UserPlus, UserMinus, PenLine } from "lucide-react";
@@ -27,6 +28,8 @@ interface SlotWithBookings {
   status: string;
   notes: string | null;
   manual_client_name?: string | null;
+  /** Saved contact of a client without the app (see SlotConfirmationPanel). */
+  offline_client_id?: string | null;
   bookings: Array<{
     id: string;
     client_id: string;
@@ -233,7 +236,7 @@ export default function SlotDetailDialog({ slot, open, onOpenChange, onUpdated }
             slot_type: slot.slot_type,
             capacity: slot.capacity,
             notes: `Přeloženo z ${format(startDate, "d.M. H:mm", { locale: cs })}`,
-            ...(manualClient ? { manual_client_name: manualClient, status: "booked" } : {}),
+            ...(manualClient ? { manual_client_name: manualClient, offline_client_id: slot.offline_client_id ?? null, status: "booked" } : {}),
           } as any).select().single();
 
           // Re-book confirmed clients to new slot
@@ -292,16 +295,27 @@ export default function SlotDetailDialog({ slot, open, onOpenChange, onUpdated }
           )}
 
           {manualClient && (
-            <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
-              <div>
-                <p className="font-medium text-foreground">{manualClient}</p>
-                <p className="text-xs text-muted-foreground">Obsazeno ručně (klient mimo aplikaci)</p>
+            <div className="rounded-lg border border-border p-3 text-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-foreground">{manualClient}</p>
+                  <p className="text-xs text-muted-foreground">Klient mimo aplikaci</p>
+                </div>
+                {slot.status === "booked" && (
+                  <Button size="sm" variant="ghost" className="h-7 gap-1 text-muted-foreground" disabled={saving}
+                    onClick={() => setManualClient(null)}>
+                    <UserMinus className="h-3 w-3" /> Uvolnit
+                  </Button>
+                )}
               </div>
-              {slot.status === "booked" && (
-                <Button size="sm" variant="ghost" className="h-7 gap-1 text-muted-foreground" disabled={saving}
-                  onClick={() => setManualClient(null)}>
-                  <UserMinus className="h-3 w-3" /> Uvolnit
-                </Button>
+              {slot.offline_client_id && slot.status !== "cancelled" && slot.slot_type !== "group" && (
+                <SlotConfirmationPanel
+                  slotId={slot.id}
+                  offlineClientId={slot.offline_client_id}
+                  start={startDate}
+                  isPast={isPast}
+                  onChanged={onUpdated}
+                />
               )}
             </div>
           )}

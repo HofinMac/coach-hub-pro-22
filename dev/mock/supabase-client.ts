@@ -79,7 +79,24 @@ const messages = [
   { id: "m3", coach_id: COACH, client_id: CLIENTS[1][0], sender_id: CLIENTS[1][0], body: "Díky za včerejšek 💪", read_at: inMinutes(-600), created_at: inMinutes(-700) },
 ];
 
+const offline_clients = [
+  { id: "o1", coach_id: COACH, full_name: "Jana Bez Aplikace", email: "jana@example.com", phone: null, channel: "email", note: "", archived: false, created_at: created },
+  { id: "o2", coach_id: COACH, full_name: "Pavel Telefon", email: null, phone: "+420 777 123 456", channel: "whatsapp", note: "", archived: false, created_at: created },
+  { id: "o3", coach_id: COACH, full_name: "Lenka Nemocná", email: "lenka@example.com", phone: "777 222 333", channel: "email", note: "", archived: false, created_at: created },
+];
+coach_slots.push(
+  slot("s9", inMinutes(420), 60, { manual_client_name: "Jana Bez Aplikace", offline_client_id: "o1" }),
+  slot("s10", inMinutes(480), 60, { manual_client_name: "Pavel Telefon", offline_client_id: "o2" }),
+  slot("s11", inMinutes(540), 60, { manual_client_name: "Lenka Nemocná", offline_client_id: "o3" }),
+);
+const conf = (id: string, slot_id: string, offline_client_id: string, status: string, client_message = "") => ({
+  id, slot_id, coach_id: COACH, offline_client_id, token: `tok-${id}`, status, client_message,
+  responded_at: status === "pending" ? null : inMinutes(-60), sent_at: inMinutes(-120), send_error: null, reminder_sent_at: null,
+});
+const slot_confirmations = [conf("c1", "s9", "o1", "confirmed"), conf("c2", "s10", "o2", "pending"), conf("c3", "s11", "o3", "declined", "Omlouvám se, jsem nemocná.")];
+
 const TABLES: Record<string, Record<string, unknown>[]> = {
+  offline_clients, slot_confirmations,
   profiles, coach_slots, slot_bookings, workout_plans, coach_client_records, messages,
   client_packages: [{ id: "k1", coach_id: COACH, client_id: CLIENTS[0][0], name: "10 tréninků", total_credits: 10, used_credits: 4, price: 7000, status: "active", valid_until: null, created_at: created, updated_at: created }],
   payments: [{ id: "pay1", coach_id: COACH, client_id: CLIENTS[0][0], package_id: "k1", amount: 7000, status: "paid", paid_at: at(-20, 12), due_date: null, note: null, created_at: created }],
@@ -135,6 +152,12 @@ const RPC: Record<string, unknown> = {
   get_user_role: as,
   get_client_last_activity: CLIENTS.map(([client_id], i) => ({ client_id, last_activity: i === 4 ? at(-30, 9) : at(-1, 9) })),
   get_my_slot_invitations: [],
+  request_slot_confirmation: slot_confirmations[1],
+  get_slot_confirmation: {
+    status: "pending", client_name: "Jana Bez Aplikace", client_message: "", coach_name: "Jiří Hofhanzl",
+    coach_phone: "+420 777 000 111", coach_email: "trener@example.com", start_time: inMinutes(420),
+    end_time: inMinutes(480), slot_type: "individual", notes: "", closed: false,
+  },
 };
 
 const channel = { on: () => channel, subscribe: () => channel, unsubscribe: () => Promise.resolve("ok") };

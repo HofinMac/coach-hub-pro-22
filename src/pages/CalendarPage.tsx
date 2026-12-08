@@ -23,6 +23,7 @@ import ShareSlotsDialog from "@/components/ShareSlotsDialog";
 import SlotDetailDialog from "@/components/SlotDetailDialog";
 import { MobileDayAgenda } from "@/components/calendar/MobileDayAgenda";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { fetchConfirmations, CONFIRMATION_LABELS, type ConfirmationStatus } from "@/lib/offline-clients";
 
 type ViewMode = "day" | "week" | "month";
 type DisplayMode = "graphic" | "text";
@@ -49,6 +50,8 @@ interface BookingRow {
 }
 
 interface SlotWithBookings extends SlotRow {
+  /** Answer of a client without the app (slot_confirmations), if one was asked. */
+  confirmation_status?: ConfirmationStatus | null;
   bookings: Array<BookingRow & { client_name?: string }>;
   /** Accepted invitees without the app (e-mail invitations). */
   guests: string[];
@@ -79,6 +82,13 @@ const statusBlockColors: Record<string, string> = {
   cancelled: "bg-muted/50 border-l-muted-foreground text-muted-foreground",
   completed: "bg-success/10 border-l-success text-muted-foreground",
   no_show: "bg-destructive/10 border-l-destructive text-destructive",
+};
+
+/** Clients without the app: waiting (dashed grey), confirmed (green), can't come (red). */
+const confirmationBlockColors: Record<string, string> = {
+  pending: "bg-muted/60 border-l-muted-foreground border-dashed text-foreground",
+  confirmed: "bg-success/15 border-l-success text-foreground",
+  declined: "bg-destructive/10 border-l-destructive text-destructive",
 };
 
 const statusLabels: Record<string, string> = {
@@ -141,12 +151,15 @@ export default function CalendarPage() {
       const slotIds = (slotsData || []).map((s: any) => s.id);
       let bookingsData: any[] = [];
       const guestsBySlot = new Map<string, string[]>();
+      let confirmations = new Map<string, { status: string }>();
       if (slotIds.length > 0) {
-        const [{ data: bData }, { data: gData }] = await Promise.all([
+        const [{ data: bData }, { data: gData }, cData] = await Promise.all([
           supabase.from("slot_bookings").select("*").in("slot_id", slotIds),
           from("slot_invitations").select("slot_id, name, email").in("slot_id", slotIds)
             .eq("status", "accepted").is("client_id", null),
+          fetchConfirmations(slotIds.filter((_: string, i: number) => (slotsData as any[])[i].offline_client_id)).catch(() => new Map()),
         ]);
+        confirmations = cData;
         bookingsData = bData || [];
         for (const g of (gData ?? []) as Array<{ slot_id: string; name: string; email: string }>) {
           guestsBySlot.set(g.slot_id, [...(guestsBySlot.get(g.slot_id) ?? []), g.name || g.email]);
@@ -170,6 +183,10 @@ export default function CalendarPage() {
           .filter((b: any) => b.slot_id === s.id)
           .map((b: any) => ({ ...b, client_name: profileMap[b.client_id] || "Klient" })),
         guests: guestsBySlot.get(s.id) ?? [],
+        confirmation_status: (() => {
+          const st = confirmations.get(s.id)?.status;
+          return st && st !== "cancelled" ? (st as ConfirmationStatus) : null;
+        })(),
       }));
 
       setSlots(enriched);
@@ -324,7 +341,7 @@ export default function CalendarPage() {
                   <button key={s.id} onClick={(e) => { e.stopPropagation(); setSelectedSlot(s); }}
                     className={cn(
                       "absolute rounded-md border-l-[3px] px-2 py-1 text-xs overflow-hidden transition-shadow hover:shadow-md cursor-pointer text-left",
-                      statusBlockColors[s.status] || "bg-muted"
+                      (s.confirmation_status && confirmationBlockColors[s.confirmation_status]) || statusBlockColors[s.status] || "bg-muted"
                     )}
                     style={{ top: `${topOffset}px`, height: `${height}px`, ...placeStyle(s.id, 4) }}
                   >
@@ -338,7 +355,9 @@ export default function CalendarPage() {
                       {hasPending && <Clock className="h-3 w-3 text-warning shrink-0" />}
                     </div>
                     {height >= 40 && (
-                      <span className="text-[10px] opacity-60">{statusLabels[s.status]}</span>
+                      <span className="text-[10px] opacity-60">
+                        {s.confirmation_status ? CONFIRMATION_LABELS[s.confirmation_status] : statusLabels[s.status]}
+                      </span>
                     )}
                   </button>
                 );
@@ -393,7 +412,7 @@ export default function CalendarPage() {
                         <button key={s.id} onClick={(e) => { e.stopPropagation(); setSelectedSlot(s); }}
                           className={cn(
                             "absolute rounded border-l-2 px-1 py-0.5 text-[10px] leading-tight overflow-hidden cursor-pointer hover:shadow-sm text-left",
-                            statusBlockColors[s.status] || "bg-muted"
+                            (s.confirmation_status && confirmationBlockColors[s.confirmation_status]) || statusBlockColors[s.status] || "bg-muted"
                           )}
                           style={{ top: `${topOff}px`, height: `${h}px`, ...placeStyle(s.id, 2) }}
                           title={`${slotTypeLabels[s.slot_type]} ${format(start, "H:mm")}–${format(end, "H:mm")}`}
@@ -449,7 +468,7 @@ export default function CalendarPage() {
                 <div className="mt-1 space-y-0.5">
                   {daySlots.slice(0, 3).map(s => (
                     <div key={s.id}
-                      className={cn("text-[10px] leading-tight px-1 py-0.5 rounded truncate border-l-2", statusBlockColors[s.status] || "bg-muted")}>
+                      className={cn("text-[10px] leading-tight px-1 py-0.5 rounded truncate border-l-2", (s.confirmation_status && confirmationBlockColors[s.confirmation_status]) || statusBlockColors[s.status] || "bg-muted")}>
                       {format(new Date(s.start_time), "H:mm")} {slotPeople(s, true) || slotTypeLabels[s.slot_type]}
                     </div>
                   ))}
