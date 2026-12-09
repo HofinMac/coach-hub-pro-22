@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { User, Target, Activity, CheckCircle2, ArrowRight, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Checkbox } from "@/components/ui/checkbox";
+import { setHealthConsent } from "@/lib/privacy";
 import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEditor";
 import { CrestBadge, PlateBadge } from "@/components/avatar/Badges";
 import { from } from "@/lib/db";
@@ -67,6 +69,9 @@ export default function ClientOnboarding() {
   const [height, setHeight] = useState("");
   const [experience, setExperience] = useState("");
   const [injuries, setInjuries] = useState<string[]>([]);
+  // GDPR art. 9: injuries are health data, kept only with explicit consent.
+  const [healthConsent, setHealthConsentChecked] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [injuryDetail, setInjuryDetail] = useState("");
   const [currentActivity, setCurrentActivity] = useState("");
 
@@ -119,7 +124,7 @@ export default function ClientOnboarding() {
   };
 
   const canProceed = () => {
-    if (step === 0) return fullName.trim().length > 0;
+    if (step === 0) return fullName.trim().length > 0 && ageConfirmed;
     if (step === 1) return experience !== "";
     if (step === 2) return goals.length > 0;
     return true;
@@ -148,6 +153,10 @@ export default function ClientOnboarding() {
       return;
     }
 
+    if (healthConsent) {
+      try { await setHealthConsent(true); } catch (err) { console.error(err); }
+    }
+
     // Intake + first measurement are non-fatal: the profile is already saved.
     const ageNum = parseNumber(age);
     const heightNum = parseNumber(height);
@@ -159,8 +168,8 @@ export default function ClientOnboarding() {
         gender,
         height_cm: heightNum !== null && heightNum > 0 ? heightNum : null,
         experience,
-        injuries,
-        injury_detail: injuryDetail.trim(),
+        injuries: healthConsent ? injuries : [],
+        injury_detail: healthConsent ? injuryDetail.trim() : "",
         current_activity: currentActivity,
         goals,
         goal_detail: goalDetail.trim(),
@@ -253,6 +262,11 @@ export default function ClientOnboarding() {
                   <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+420 ..." maxLength={20} />
                 </div>
               </div>
+
+              <label className="flex items-start gap-2 text-sm">
+                <Checkbox checked={ageConfirmed} onCheckedChange={v => setAgeConfirmed(v === true)} className="mt-0.5" />
+                <span>Je mi alespoň 15 let <span className="text-muted-foreground">(mladší klienti jen se souhlasem rodiče, domluvte se s trenérem)</span></span>
+              </label>
             </div>
           )}
 
@@ -297,7 +311,14 @@ export default function ClientOnboarding() {
 
               <div className="grid gap-2">
                 <Label>Zranění / omezení</Label>
-                <div className="flex flex-wrap gap-2">
+                <label className="flex items-start gap-2 rounded-md bg-muted p-2.5 text-xs">
+                  <Checkbox checked={healthConsent} onCheckedChange={v => setHealthConsentChecked(v === true)} className="mt-0.5" />
+                  <span>
+                    Souhlasím, aby můj trenér zpracovával údaje o mých zraněních a omezeních za účelem přípravy tréninku.
+                    <span className="block text-muted-foreground">Nepovinné. Souhlas můžete kdykoli odvolat v Nastavení, údaje pak smažeme.</span>
+                  </span>
+                </label>
+                <div className={`flex flex-wrap gap-2 ${healthConsent ? "" : "pointer-events-none opacity-40"}`} aria-disabled={!healthConsent}>
                   {injuryOptions.map(i => (
                     <button
                       key={i}
@@ -399,7 +420,7 @@ export default function ClientOnboarding() {
                 {weight && <div><span className="font-medium text-foreground">Váha:</span> <span className="text-muted-foreground">{weight} kg</span></div>}
                 {height && <div><span className="font-medium text-foreground">Výška:</span> <span className="text-muted-foreground">{height} cm</span></div>}
                 <div><span className="font-medium text-foreground">Zkušenosti:</span> <span className="text-muted-foreground">{experienceOptions.find(e => e.value === experience)?.label}</span></div>
-                {injuries.length > 0 && (
+                {healthConsent && injuries.length > 0 && (
                   <div><span className="font-medium text-foreground">Zranění:</span> <span className="text-muted-foreground">{injuries.join(", ")}</span></div>
                 )}
                 <div><span className="font-medium text-foreground">Cíle:</span> <span className="text-muted-foreground">{goals.join(", ")}</span></div>

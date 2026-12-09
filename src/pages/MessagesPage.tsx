@@ -1,4 +1,5 @@
 import { UserAvatar } from "@/components/avatar/UserAvatar";
+import { ReportButton } from "@/components/ReportDialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Send, ArrowLeft, Loader2 } from "lucide-react";
@@ -192,10 +193,11 @@ export default function MessagesPage() {
                   </button>
                 )}
                 <PersonAvatar profile={client} />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground truncate">{client.full_name}</p>
                   <p className="text-xs text-muted-foreground truncate">{client.email}</p>
                 </div>
+                <ReportButton reportedUserId={client.id} />
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {thread.length === 0 && (

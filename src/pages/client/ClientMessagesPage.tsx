@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
+import { ReportButton } from "@/components/ReportDialog";
 import { format, isToday, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
 import { toast } from "sonner";
@@ -143,7 +144,9 @@ export default function ClientMessagesPage() {
   return (
     <div className="flex flex-col h-screen">
       <div className="p-6 pb-0">
-        <PageHeader title="Zprávy" description={`Konverzace s ${coach.full_name}`} />
+        <PageHeader title="Zprávy" description={`Konverzace s ${coach.full_name}`}>
+          <ReportButton reportedUserId={coach.id} />
+        </PageHeader>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-3">
