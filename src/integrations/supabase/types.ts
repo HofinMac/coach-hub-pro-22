@@ -471,6 +471,43 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          context: string
+          created_at: string
+          id: string
+          reason: string
+          reported_user_id: string | null
+          reporter_id: string
+          resolution: string
+          resolved_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          context?: string
+          created_at?: string
+          id?: string
+          reason: string
+          reported_user_id?: string | null
+          reporter_id?: string
+          resolution?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          reported_user_id?: string | null
+          reporter_id?: string
+          resolution?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       eligibility: {
         Row: {
           campaign_id: string
@@ -841,6 +878,7 @@ export type Database = {
           email: string | null
           full_name: string
           group_max_size: number | null
+          health_consent_at: string | null
           id: string
           logo_url: string | null
           max_clients: number | null
@@ -873,6 +911,7 @@ export type Database = {
           email?: string | null
           full_name?: string
           group_max_size?: number | null
+          health_consent_at?: string | null
           id: string
           logo_url?: string | null
           max_clients?: number | null
@@ -904,6 +943,7 @@ export type Database = {
           email?: string | null
           full_name?: string
           group_max_size?: number | null
+          health_consent_at?: string | null
           id?: string
           logo_url?: string | null
           max_clients?: number | null
@@ -1675,6 +1715,10 @@ export type Database = {
         Args: { _slot_id: string }
         Returns: undefined
       }
+      prepare_account_deletion: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       register_push_subscription: {
         Args: {
           _auth: string
@@ -1721,6 +1765,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      set_health_consent: { Args: { _consent: boolean }; Returns: string }
       withdraw_slot_invitation: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
