@@ -6,7 +6,7 @@ import { cs } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { MetricCard } from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
-import { Plus, UserPlus, Calendar, Dumbbell, Users, AlertTriangle, ClipboardList, Clock } from "lucide-react";
+import { Plus, UserPlus, Calendar, Dumbbell, Users, AlertTriangle, ClipboardList, Clock, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
@@ -33,6 +33,7 @@ interface SlotRow {
   slot_type: string;
   status: string;
   manual_client_name: string | null;
+  offline_client_id: string | null;
 }
 
 interface UpcomingSlot extends SlotRow {
@@ -62,7 +63,7 @@ async function loadDashboard() {
   const now = new Date();
 
   // manual_client_name: not in generated types until Lovable regenerates them.
-  const slotCols = "id, start_time, end_time, slot_type, status, manual_client_name";
+  const slotCols = "id, start_time, end_time, slot_type, status, manual_client_name, offline_client_id";
   const [clients, recordsRes, activityRes, plansRes, todayRes, upcomingRes] = await Promise.all([
     fetchCoachClients(coachId),
     from("coach_client_records").select("client_id, status").eq("coach_id", coachId),
@@ -152,6 +153,7 @@ async function loadDashboard() {
     activeClientCount: activeClients.length,
     todayCount: todaySlots.length,
     nextToday: todaySlots.find(s => new Date(s.start_time) >= now) ?? null,
+    offlineToday: todaySlots.filter(s => s.offline_client_id && new Date(s.start_time) >= now).length,
     atRisk,
     plans,
     upcoming: upcomingSlots.map<UpcomingSlot>(s => ({ ...s, clientNames: [
@@ -292,6 +294,19 @@ export default function CoachDashboard() {
           actionLabel="Kalendář"
         />
       )}
+
+      {stats?.offlineToday ? (
+        <Link to="/pripominky" className="mb-4 flex items-center gap-3 rounded-lg bg-card p-3.5 shadow-card transition-colors hover:bg-accent/50 dark:border dark:border-border">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-highlight text-highlight-foreground dark:rounded-sm dark:bg-primary dark:text-primary-foreground">
+            <Bell className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-foreground">Připomínky klientům bez aplikace</span>
+            <span className="block text-xs text-muted-foreground">Dnes {stats.offlineToday} {stats.offlineToday === 1 ? "trénink" : stats.offlineToday < 5 ? "tréninky" : "tréninků"} · odeslat jedním klepnutím</span>
+          </span>
+          <span className="text-sm font-bold text-primary">Otevřít →</span>
+        </Link>
+      ) : null}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         <MetricCard label="Aktivní klienti" value={metric(stats?.activeClientCount)} icon={Users} to="/clients" />

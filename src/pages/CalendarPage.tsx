@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Check, X, Clock, ChevronLeft, ChevronRight, List, LayoutGrid, CalendarPlus, Share2 } from "lucide-react";
+import { Plus, Check, X, Clock, ChevronLeft, ChevronRight, List, LayoutGrid, CalendarPlus, Share2, Bell } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   format, parseISO, startOfDay, addDays, addWeeks, addMonths, subDays, subWeeks, subMonths,
   startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isSameMonth,
@@ -494,13 +495,21 @@ export default function CalendarPage() {
             </p>
             <h1 className="text-[1.75rem] leading-tight text-foreground">Kalendář</h1>
           </div>
-          <Button size="icon" variant="outline" className="h-11 w-11 rounded-full dark:rounded-md" aria-label="Sdílet termíny" onClick={() => setShareOpen(true)}>
-            <Share2 className="h-4 w-4" />
-          </Button>
+          <div className="flex gap-2">
+            <Button size="icon" variant="outline" className="h-11 w-11 rounded-full dark:rounded-md" aria-label="Připomínky" asChild>
+              <Link to="/pripominky"><Bell className="h-4 w-4" /></Link>
+            </Button>
+            <Button size="icon" variant="outline" className="h-11 w-11 rounded-full dark:rounded-md" aria-label="Sdílet termíny" onClick={() => setShareOpen(true)}>
+              <Share2 className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       ) : (
         <PageHeader title="Kalendář" description="Správa rozvrhu a volných termínů">
           <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" className="gap-1.5" asChild>
+              <Link to="/pripominky"><Bell className="h-3.5 w-3.5" /> Připomínky</Link>
+            </Button>
             <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShareOpen(true)}>
               <Share2 className="h-3.5 w-3.5" /> Sdílet termíny
             </Button>

@@ -26,6 +26,7 @@ import ClientDashboard from "@/pages/client/ClientDashboard";
 import ClientTrainingPage from "@/pages/client/ClientTrainingPage";
 import WorkoutSessionPage from "@/pages/client/WorkoutSessionPage";
 import ConfirmationPage from "@/pages/ConfirmationPage";
+import RemindersPage from "@/pages/RemindersPage";
 import ClientCalendarPage from "@/pages/client/ClientCalendarPage";
 import ClientProgressPage from "@/pages/client/ClientProgressPage";
 import ClientMessagesPage from "@/pages/client/ClientMessagesPage";
@@ -94,6 +95,7 @@ const App = () => (
           <Route path="/admin/campaigns/:id" element={<CoachShell><AdminGuard><CampaignDetailPage /></AdminGuard></CoachShell>} />
           <Route path="/admin/campaigns" element={<CoachShell><AdminGuard><CampaignsPage /></AdminGuard></CoachShell>} />
           <Route path="/admin/approvals" element={<CoachShell><AdminGuard><ApprovalsPage /></AdminGuard></CoachShell>} />
+          <Route path="/pripominky" element={<CoachShell><RemindersPage /></CoachShell>} />
           <Route path="/settings" element={<CoachShell><SettingsPage /></CoachShell>} />
 
           {/* Client pages */}

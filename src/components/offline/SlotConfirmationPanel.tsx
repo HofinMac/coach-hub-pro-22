@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { from } from "@/lib/db";
 import {
-  CONFIRMATION_LABELS, emailConfirmations, fetchConfirmations, phoneDigits, requestConfirmation,
+  CONFIRMATION_LABELS, emailConfirmations, fetchConfirmations, phoneDigits, requestConfirmation, sendsAutomatically,
   type OfflineClient, type SlotConfirmation,
 } from "@/lib/offline-clients";
 import { ConfirmationShare } from "./ConfirmationShare";
@@ -43,7 +43,8 @@ export function SlotConfirmationPanel({ slotId, offlineClientId, start, isPast, 
   useEffect(() => { load().catch(console.error); }, [load]);
 
   if (!client) return null;
-  const canEmail = client.channel === "email" && !!client.email;
+  const canEmail = sendsAutomatically(client);
+  const via = client.channel === "telegram" ? "přes Telegram" : `na ${client.email}`;
   const digits = phoneDigits(client.phone);
 
   const sendEmail = async () => {
@@ -51,9 +52,9 @@ export function SlotConfirmationPanel({ slotId, offlineClientId, start, isPast, 
     try {
       if (!confirmation) await requestConfirmation(slotId, client.id);
       const r = await emailConfirmations([slotId]);
-      if (r.sent > 0) toast.success(`Žádost o potvrzení odeslána na ${client.email}`);
-      else if (r.failed > 0) toast.error("E-mail se nepodařilo odeslat.");
-      else toast.info("E-mail už odešel před chvílí. Znovu ho jde poslat za 10 minut.");
+      if (r.sent > 0) toast.success(`Žádost o potvrzení odeslána ${via}`);
+      else if (r.failed > 0) toast.error("Zprávu se nepodařilo odeslat.");
+      else toast.info("Zpráva už odešla před chvílí. Znovu ji jde poslat za 10 minut.");
       await load();
       onChanged?.();
     } catch (err) {
@@ -110,11 +111,11 @@ export function SlotConfirmationPanel({ slotId, offlineClientId, start, isPast, 
           <div className="flex flex-wrap gap-1.5">
             <Button size="sm" variant={confirmation ? "outline" : "default"} className="gap-1.5" disabled={busy} onClick={sendEmail}>
               {confirmation ? <Send className="h-3.5 w-3.5" /> : <Mail className="h-3.5 w-3.5" />}
-              {confirmation ? "Poslat e-mail znovu" : "Poslat žádost o potvrzení"}
+              {confirmation ? (client.channel === "telegram" ? "Poslat znovu" : "Poslat e-mail znovu") : "Poslat žádost o potvrzení"}
             </Button>
             {confirmation && confirmation.status !== "declined" && (
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Bell className="h-3 w-3" /> Připomínka přijde klientovi e-mailem automaticky.
+                <Bell className="h-3 w-3" /> Připomínka přijde klientovi {client.channel === "telegram" ? "do Telegramu" : "e-mailem"} automaticky.
               </p>
             )}
           </div>

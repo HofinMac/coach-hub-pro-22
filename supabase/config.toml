@@ -4,3 +4,6 @@ verify_jwt = false
 
 [functions.send-slot-confirmations]
 verify_jwt = false
+
+[functions.telegram-webhook]
+verify_jwt = false

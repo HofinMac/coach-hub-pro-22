@@ -19,7 +19,7 @@ import { UserPlus } from "lucide-react";
 import { OfflineClientDialog } from "@/components/offline/OfflineClientDialog";
 import { ConfirmationShare } from "@/components/offline/ConfirmationShare";
 import {
-  CHANNEL_LABELS, emailConfirmations, fetchOfflineClients, requestConfirmation, type OfflineClient,
+  CHANNEL_LABELS, emailConfirmations, fetchOfflineClients, requestConfirmation, sendsAutomatically, type OfflineClient,
 } from "@/lib/offline-clients";
 
 /** "Mimo aplikaci" without a saved contact: just a name in the calendar. */
@@ -221,10 +221,11 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
         try {
           const confirmations = [];
           for (const id of createdIds) confirmations.push(await requestConfirmation(id, offlineClient.id));
-          if (offlineClient.channel === "email" && offlineClient.email) {
+          if (sendsAutomatically(offlineClient)) {
             const r = await emailConfirmations(createdIds);
-            if (r.failed > 0) toast.warning("Termín uložen, e-mail s potvrzením se nepodařilo odeslat. Zkuste to z detailu termínu.");
-            else toast.success(`Žádost o potvrzení odeslána na ${offlineClient.email}`);
+            const via = offlineClient.channel === "telegram" ? "přes Telegram" : `na ${offlineClient.email}`;
+            if (r.failed > 0) toast.warning("Termín uložen, žádost o potvrzení se nepodařilo odeslat. Zkuste to z detailu termínu.");
+            else toast.success(`Žádost o potvrzení odeslána ${via}`);
           } else {
             setShare({
               client: offlineClient, slotId: createdIds[0], token: confirmations[0].token,
@@ -351,9 +352,13 @@ export default function CreateSlotDialog({ open, onOpenChange, defaultDate, defa
                 <span>
                   Poslat žádost o potvrzení
                   <span className="block text-xs text-muted-foreground">
-                    {offlineClient.channel === "email"
-                      ? offlineClient.email ? `E-mailem na ${offlineClient.email}` : "Klient nemá e-mail, upravte ho v Klientech."
-                      : `Po uložení otevřeme ${CHANNEL_LABELS[offlineClient.channel]} s připravenou zprávou.`}
+                    {offlineClient.channel === "telegram" && offlineClient.telegram_chat_id
+                      ? "Automaticky přes Telegram."
+                      : offlineClient.channel === "email"
+                        ? offlineClient.email ? `E-mailem na ${offlineClient.email}` : "Klient nemá e-mail, upravte ho v Klientech."
+                        : offlineClient.channel === "telegram"
+                          ? "Telegram zatím není připojený, po uložení otevřeme WhatsApp nebo SMS s připravenou zprávou."
+                          : `Po uložení otevřeme ${CHANNEL_LABELS[offlineClient.channel]} s připravenou zprávou.`}
                   </span>
                 </span>
               </label>
