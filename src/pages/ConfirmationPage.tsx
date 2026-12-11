@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
-import { CalendarDays, Check, Loader2, Mail, MessageCircle, Phone, X } from "lucide-react";
+import { CalendarDays, Check, Loader2, Mail, MessageCircle, Phone, Send, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { rpc } from "@/lib/db";
-import { phoneDigits } from "@/lib/offline-clients";
+import { phoneDigits, telegramEnabled, telegramLink } from "@/lib/offline-clients";
 
 interface ConfirmationInfo {
   status: "pending" | "confirmed" | "declined";
@@ -22,6 +22,8 @@ interface ConfirmationInfo {
   slot_type: string;
   notes: string;
   closed: boolean;
+  telegram_linked?: boolean;
+  telegram_link_token?: string | null;
 }
 
 const slotTypeLabels: Record<string, string> = { individual: "Osobní trénink", online: "Online konzultace", group: "Skupinová lekce" };
@@ -175,6 +177,16 @@ export default function ConfirmationPage() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {state === "ready" && info && telegramEnabled && info.telegram_link_token && (
+          <div className="rounded-lg bg-card shadow-card p-4 space-y-2 dark:border dark:border-border">
+            <p className="text-sm font-medium text-foreground">Chcete potvrzení a připomínky dostávat do Telegramu?</p>
+            <p className="text-xs text-muted-foreground">Stačí kliknout a v Telegramu dát Start. Zdarma, odhlásit se jde kdykoli.</p>
+            <Button variant="outline" size="sm" className="gap-1.5" asChild>
+              <a href={telegramLink(info.telegram_link_token)} target="_blank" rel="noreferrer"><Send className="h-3.5 w-3.5" /> Připojit Telegram</a>
+            </Button>
           </div>
         )}
 

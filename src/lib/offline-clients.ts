@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { from, rpc } from "@/lib/db";
 import { publicAppUrl } from "@/lib/app-url";
 
-export type OfflineChannel = "email" | "whatsapp" | "sms";
+export type OfflineChannel = "email" | "whatsapp" | "sms" | "telegram";
 
 export interface OfflineClient {
   id: string;
@@ -20,6 +20,9 @@ export interface OfflineClient {
   note: string;
   archived: boolean;
   created_at: string;
+  telegram_chat_id: number | null;
+  telegram_link_token: string;
+  telegram_linked_at: string | null;
 }
 
 export type ConfirmationStatus = "pending" | "confirmed" | "declined";
@@ -37,7 +40,20 @@ export interface SlotConfirmation {
   reminder_sent_at: string | null;
 }
 
-export const CHANNEL_LABELS: Record<OfflineChannel, string> = { email: "E-mail", whatsapp: "WhatsApp", sms: "SMS" };
+export const CHANNEL_LABELS: Record<OfflineChannel, string> = { email: "E-mail", whatsapp: "WhatsApp", sms: "SMS", telegram: "Telegram" };
+
+/** Username of our Telegram bot (without @); Telegram features stay hidden until it is set. */
+export const TELEGRAM_BOT = (import.meta.env.VITE_TELEGRAM_BOT as string | undefined)?.replace(/^@/, "") ?? "";
+export const telegramEnabled = TELEGRAM_BOT !== "";
+export const telegramLink = (linkToken: string) => `https://t.me/${TELEGRAM_BOT}?start=${linkToken}`;
+
+/** Confirmations and reminders go out on their own (e-mail, or Telegram once connected). */
+export const sendsAutomatically = (c: Pick<OfflineClient, "channel" | "email" | "telegram_chat_id">) =>
+  (c.channel === "telegram" && !!c.telegram_chat_id) || (c.channel === "email" && !!c.email);
+
+export function telegramInviteMessage(coachName: string, linkToken: string) {
+  return `Dobrý den, potvrzení a připomínky tréninků vám můžu posílat přes Telegram. Stačí jednou kliknout a dát Start: ${telegramLink(linkToken)}\n${coachName}`;
+}
 
 export const CONFIRMATION_LABELS: Record<ConfirmationStatus, string> = {
   pending: "Čeká na potvrzení",
@@ -84,7 +100,7 @@ export async function requestConfirmation(slotId: string, offlineClientId: strin
   return data as SlotConfirmation;
 }
 
-/** E-mails the confirmation(s); returns how many lessons were e-mailed. */
+/** Sends the confirmation(s) by e-mail or Telegram; returns how many lessons went out. */
 export async function emailConfirmations(slotIds: string[]) {
   const { data, error } = await supabase.functions.invoke("send-slot-confirmations", { body: { slotIds } });
   if (error) throw error;
@@ -93,6 +109,10 @@ export async function emailConfirmations(slotIds: string[]) {
 
 export async function markShared(slotId: string) {
   await rpc("mark_slot_confirmation_shared", { _slot_id: slotId });
+}
+
+export async function markReminderShared(slotId: string) {
+  await rpc("mark_slot_reminder_shared", { _slot_id: slotId });
 }
 
 export const confirmationLink = (token: string) => `${publicAppUrl()}/potvrzeni/${token}`;

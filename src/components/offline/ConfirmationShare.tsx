@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCurrentProfile } from "@/hooks/use-current-profile";
 import {
-  confirmationLink, confirmationMessage, markShared, reminderMessage, smsUrl, whatsappUrl,
+  confirmationLink, confirmationMessage, markReminderShared, markShared, reminderMessage, smsUrl, whatsappUrl,
   type OfflineClient,
 } from "@/lib/offline-clients";
 
@@ -11,18 +11,25 @@ import {
  * Buttons that open the coach's own WhatsApp / SMS with a prepared message and the
  * confirmation link (free, the coach just presses Send).
  */
-export function ConfirmationShare({ client, slotId, token, start, kind = "confirm", compact = false }: {
+export function ConfirmationShare({ client, slotId, token, start, kind = "confirm", compact = false, text: customText, onShared }: {
   client: Pick<OfflineClient, "full_name" | "phone" | "channel">;
-  slotId: string;
-  token: string;
-  start: Date;
+  slotId?: string;
+  token?: string;
+  start?: Date;
   kind?: "confirm" | "reminder";
   compact?: boolean;
+  /** Own message instead of the confirmation/reminder text (e.g. a Telegram invitation). */
+  text?: string;
+  onShared?: () => void;
 }) {
   const { profile } = useCurrentProfile();
   const coachName = profile?.full_name ?? "";
-  const text = kind === "confirm" ? confirmationMessage(coachName, start, token) : reminderMessage(coachName, start, token);
-  const shared = () => { if (kind === "confirm") markShared(slotId).catch(() => {}); };
+  const text = customText
+    ?? (kind === "confirm" ? confirmationMessage(coachName, start!, token!) : reminderMessage(coachName, start!, token!));
+  const shared = () => {
+    if (slotId && !customText) (kind === "confirm" ? markShared(slotId) : markReminderShared(slotId)).catch(() => {});
+    onShared?.();
+  };
 
   const copy = async () => {
     try {
@@ -30,7 +37,7 @@ export function ConfirmationShare({ client, slotId, token, start, kind = "confir
       toast.success("Zpráva zkopírována");
       shared();
     } catch {
-      toast.error(confirmationLink(token));
+      toast.error(token ? confirmationLink(token) : "Zprávu se nepodařilo zkopírovat");
     }
   };
 

@@ -6,6 +6,7 @@
 // verify_jwt is off (supabase/config.toml) so pg_net can call it; coach mode checks
 // the JWT itself, reminder mode only drains due reminders.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendTelegram } from "../_shared/telegram.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -77,7 +78,9 @@ type Admin = any;
 interface SendRow {
   id: string;
   token: string;
-  email: string;
+  email: string | null;
+  /** Set when the client connected Telegram (and prefers it or has no e-mail). */
+  telegram_chat_id: number | null;
   start_time: string;
   end_time: string;
 }
@@ -90,11 +93,25 @@ async function sendConfirmations(admin: Admin, coachId: string, slotIds: string[
   const { data: coach } = await admin.from("profiles").select("full_name, phone").eq("id", coachId).single();
   const coachName = coach?.full_name?.trim() || "Váš trenér";
 
-  // One e-mail per address, listing all its lessons.
-  const byEmail = new Map<string, SendRow[]>();
-  for (const r of (rows ?? []) as SendRow[]) byEmail.set(r.email, [...(byEmail.get(r.email) ?? []), r]);
-
   let sent = 0, failed = 0;
+  const markFailed = (ids: string[], err: string) =>
+    admin.from("slot_confirmations").update({ send_error: err, sent_at: null }).in("id", ids);
+
+  // Telegram: one message per lesson with its own buttons.
+  for (const r of ((rows ?? []) as SendRow[]).filter(r => r.telegram_chat_id)) {
+    const link = `${APP_URL}/potvrzeni/${r.token}`;
+    const err = await sendTelegram(r.telegram_chat_id!,
+      `${coachName} s vámi domluvil(a) trénink:\n${formatWhen(r.start_time, r.end_time)}\n\nPotvrďte ho prosím:`,
+      [[{ text: "✅ Potvrdit", url: `${link}?odpoved=ano` }, { text: "❌ Nemůžu přijít", url: `${link}?odpoved=ne` }]]);
+    if (err) { failed++; await markFailed([r.id], err); } else sent++;
+  }
+
+  // E-mail: one message per address, listing all its lessons.
+  const byEmail = new Map<string, SendRow[]>();
+  for (const r of ((rows ?? []) as SendRow[]).filter(r => !r.telegram_chat_id && r.email)) {
+    byEmail.set(r.email!, [...(byEmail.get(r.email!) ?? []), r]);
+  }
+
   for (const [email, items] of byEmail) {
     items.sort((a, b) => a.start_time.localeCompare(b.start_time));
     const lessons = items.map(r => {
@@ -116,7 +133,7 @@ async function sendConfirmations(admin: Admin, coachId: string, slotIds: string[
     const err = await sendEmail(email, subject, html);
     if (err) {
       failed += items.length;
-      await admin.from("slot_confirmations").update({ send_error: err, sent_at: null }).in("id", items.map(r => r.id));
+      await markFailed(items.map(r => r.id), err);
     } else {
       sent += items.length;
     }
@@ -126,7 +143,8 @@ async function sendConfirmations(admin: Admin, coachId: string, slotIds: string[
 
 interface ReminderRow {
   token: string;
-  email: string;
+  email: string | null;
+  telegram_chat_id: number | null;
   coach_name: string;
   coach_phone: string | null;
   start_time: string;
@@ -143,6 +161,17 @@ async function sendReminders(admin: Admin) {
     const today = dayKey(start) === dayKey(new Date());
     const day = today ? "dnes" : start.toLocaleDateString("cs-CZ", { ...TZ, weekday: "long", day: "numeric", month: "numeric" });
     const link = `${APP_URL}/potvrzeni/${r.token}`;
+    if (r.telegram_chat_id) {
+      const buttons = [
+        ...(r.status === "pending" ? [{ text: "✅ Potvrdit", url: `${link}?odpoved=ano` }] : []),
+        { text: "❌ Nemůžu přijít", url: `${link}?odpoved=ne` },
+      ];
+      const err = await sendTelegram(r.telegram_chat_id,
+        `Připomínka: ${day} v ${time(start)} máte trénink s ${r.coach_name}.\n${formatWhen(r.start_time, r.end_time)}`, [buttons]);
+      if (err) failed++; else sent++;
+      continue;
+    }
+    if (!r.email) continue;
     const html = layout(`
       <h1 style="font-size:20px;margin-bottom:8px">Připomínka tréninku</h1>
       <p style="font-size:16px">${today ? "Dnes" : "Brzy"} máte trénink s <strong>${escapeHtml(r.coach_name)}</strong>:<br/>

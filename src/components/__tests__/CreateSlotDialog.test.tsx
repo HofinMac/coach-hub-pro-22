@@ -21,6 +21,10 @@ vi.mock("@/lib/offline-clients", () => ({
   fetchOfflineClients: async () => [],
   requestConfirmation: (...a: unknown[]) => requestConfirmation(...a),
   emailConfirmations: vi.fn(),
+  sendsAutomatically: () => false,
+  telegramEnabled: false,
+  telegramLink: () => "",
+  telegramInviteMessage: () => "",
 }));
 
 import CreateSlotDialog from "@/components/CreateSlotDialog";

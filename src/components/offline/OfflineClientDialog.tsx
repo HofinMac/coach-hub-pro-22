@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { CHANNEL_LABELS, saveOfflineClient, type OfflineChannel, type OfflineClient } from "@/lib/offline-clients";
+import { CHANNEL_LABELS, saveOfflineClient, telegramEnabled, type OfflineChannel, type OfflineClient } from "@/lib/offline-clients";
+
+const CHANNELS: OfflineChannel[] = telegramEnabled ? ["email", "telegram", "whatsapp", "sms"] : ["email", "whatsapp", "sms"];
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const PHONE_RE = /^\+?[0-9 ]{6,20}$/;
@@ -30,7 +32,7 @@ export function OfflineClientDialog({ open, onOpenChange, client, onSaved }: {
     if (email.trim() && !EMAIL_RE.test(email.trim())) return toast.error("E-mail nevypadá správně.");
     if (phone.trim() && !PHONE_RE.test(phone.trim())) return toast.error("Telefon zadejte jen číslicemi, např. +420 777 123 456.");
     if (channel === "email" && !email.trim()) return toast.error("Pro zasílání e-mailem vyplňte e-mail.");
-    if (channel !== "email" && !phone.trim()) return toast.error("Pro WhatsApp nebo SMS vyplňte telefon.");
+    if ((channel === "whatsapp" || channel === "sms") && !phone.trim()) return toast.error("Pro WhatsApp nebo SMS vyplňte telefon.");
     setSaving(true);
     try {
       const saved = await saveOfflineClient({ id: client?.id, full_name: name, email, phone, channel, note });
@@ -71,8 +73,8 @@ export function OfflineClientDialog({ open, onOpenChange, client, onSaved }: {
           </div>
           <div className="space-y-1.5">
             <Label>Jak mu posílat potvrzení a připomínky</Label>
-            <div className="grid grid-cols-3 gap-1.5" role="radiogroup">
-              {(Object.keys(CHANNEL_LABELS) as OfflineChannel[]).map(c => (
+            <div className={`grid gap-1.5 ${CHANNELS.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} role="radiogroup">
+              {CHANNELS.map(c => (
                 <button
                   key={c}
                   type="button"
@@ -91,7 +93,9 @@ export function OfflineClientDialog({ open, onOpenChange, client, onSaved }: {
             <p className="text-xs text-muted-foreground">
               {channel === "email"
                 ? "Potvrzení i připomínka před tréninkem přijdou automaticky e-mailem."
-                : "Zprávu s odkazem připravíme a otevřeme ve vašem telefonu, vy ji jen odešlete. Připomínku pošlete stejně jedním klepnutím."}
+                : channel === "telegram"
+                  ? "Klient si jednou připojí Telegram odkazem od vás. Pak mu potvrzení i připomínky chodí automaticky a zdarma. Do té doby použijeme e-mail, pokud ho vyplníte."
+                  : "Zprávu s odkazem připravíme a otevřeme ve vašem telefonu, vy ji jen odešlete. Připomínku pošlete stejně jedním klepnutím."}
             </p>
           </div>
           <div className="space-y-1.5">

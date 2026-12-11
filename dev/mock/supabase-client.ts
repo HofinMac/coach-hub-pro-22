@@ -81,7 +81,8 @@ const messages = [
 
 const offline_clients = [
   { id: "o1", coach_id: COACH, full_name: "Jana Bez Aplikace", email: "jana@example.com", phone: null, channel: "email", note: "", archived: false, created_at: created },
-  { id: "o2", coach_id: COACH, full_name: "Pavel Telefon", email: null, phone: "+420 777 123 456", channel: "whatsapp", note: "", archived: false, created_at: created },
+  { id: "o2", coach_id: COACH, full_name: "Pavel Telefon", email: null, phone: "+420 777 123 456", channel: "whatsapp", note: "", archived: false, created_at: created, telegram_chat_id: null, telegram_link_token: "tg-o2" },
+  { id: "o4", coach_id: COACH, full_name: "Tereza Telegram", email: null, phone: null, channel: "telegram", note: "", archived: false, created_at: created, telegram_chat_id: null, telegram_link_token: "tg-o4" },
   { id: "o3", coach_id: COACH, full_name: "Lenka Nemocná", email: "lenka@example.com", phone: "777 222 333", channel: "email", note: "", archived: false, created_at: created },
 ];
 coach_slots.push(
@@ -156,7 +157,7 @@ const RPC: Record<string, unknown> = {
   get_slot_confirmation: {
     status: "pending", client_name: "Jana Bez Aplikace", client_message: "", coach_name: "Jiří Hofhanzl",
     coach_phone: "+420 777 000 111", coach_email: "trener@example.com", start_time: inMinutes(420),
-    end_time: inMinutes(480), slot_type: "individual", notes: "", closed: false,
+    end_time: inMinutes(480), slot_type: "individual", notes: "", closed: false, telegram_linked: false, telegram_link_token: "tg-o1",
   },
 };
 
