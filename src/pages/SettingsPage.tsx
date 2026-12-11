@@ -16,6 +16,7 @@ import { AvatarEditor, type AvatarChoice } from "@/components/avatar/AvatarEdito
 import { isAvatarSymbol } from "@/components/avatar/symbols";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
+import { PrivacyCard } from "@/components/PrivacyCard";
 
 import cover1 from "@/assets/covers/vault-1.jpg";
 import cover2 from "@/assets/covers/vault-2.jpg";
@@ -562,6 +563,8 @@ export default function SettingsPage() {
       </Card>
 
       <PushNotificationsCard />
+
+      <PrivacyCard isClient={isClient} />
 
       {/* Contact info */}
       <Card>

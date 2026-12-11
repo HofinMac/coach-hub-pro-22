@@ -5,6 +5,7 @@ import { MetricCard } from "@/components/MetricCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, Gift, FileCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ContentReports } from "@/components/admin/ContentReports";
 
 const ROLE_LABELS: Record<string, string> = { coach: "Trenér", client: "Klient", admin: "Admin" };
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("cs-CZ");
@@ -45,6 +46,8 @@ export default function AdminPage() {
         <MetricCard label="Klienti bez trenéra" value={show(unassigned)} change={unassigned > 0 ? "vyžaduje akci" : undefined} changeType="negative" />
         <MetricCard label="Noví za 30 dní" value={show(newSignups)} />
       </div>
+
+      <ContentReports names={new Map(profiles.map(p => [p.id, p.full_name || p.email || "Bez jména"]))} />
 
       {/* Partner module links */}
       <h2 className="text-sm font-semibold text-foreground mb-3">Partnerský modul</h2>
